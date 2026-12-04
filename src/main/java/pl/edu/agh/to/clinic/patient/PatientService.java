@@ -27,12 +27,15 @@ public class PatientService {
         return patientRepository.findByPesel(pesel);
     }
 
-    public Optional<Patient> getPatientById(int id) {
-        return patientRepository.findById(id);
-    }
-
     public Optional<PatientDetailsResponse> getPatientDetails(int id) {
         return patientRepository.findById(id).map(PatientDetailsResponse::from);
+    }
+
+    public void deletePatient(int id) {
+        if(!patientRepository.existsById(id))
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Patient not found");
+
+        patientRepository.deleteById(id);
     }
 
     @Transactional

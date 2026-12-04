@@ -37,4 +37,10 @@ public class PatientController {
     public Patient createPatient(@Valid @RequestBody CreatePatientRequest req) {
         return patientService.createPatient(req);
     }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deletePatient(@PathVariable int id) {
+        patientService.deletePatient(id);
+    }
 }
