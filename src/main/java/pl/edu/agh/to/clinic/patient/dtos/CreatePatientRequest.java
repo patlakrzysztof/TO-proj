@@ -17,6 +17,7 @@ public record CreatePatientRequest(
 
         @Schema(description = "11-digit Polish PESEL identification number", example = "54102715353")
         @NotBlank(message="Pesel is required")
+        @PESEL(message = "Invalid PESEL number")
         String pesel
 ) {
 
