@@ -1,8 +1,6 @@
 package pl.edu.agh.to.clinic.patient;
 
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -14,8 +12,13 @@ public class PatientController {
     public PatientController(PatientService patientService) {
         this.patientService = patientService;
     }
+
     @GetMapping
-    public List<Patient> getPatients() {
-        return patientService.getPatients();
+    public List<Patient> getPatients(@RequestParam(required=false) String pesel) {
+        if(pesel != null)
+            return patientService.getPatientByPesel(pesel).map(List::of).orElse(List.of());
+        else
+            return patientService.getPatients();
     }
+
 }
