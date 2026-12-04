@@ -1,19 +1,34 @@
 package pl.edu.agh.to.clinic.patient.dtos;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import pl.edu.agh.to.clinic.patient.Patient;
 
 import java.time.LocalDate;
 import java.time.Period;
 
+@Schema(description = "Detailed patient information including data decoded from PESEL")
 public record PatientDetailsResponse(
+        @Schema(description = "Unique database identifier of the patient", example = "1")
         int id,
+
+        @Schema(description = "Patient's first name", example = "Adam")
         String firstName,
+
+        @Schema(description = "Patient's last name", example = "Blasinski")
         String lastName,
+
+        @Schema(description = "11-digit Polish PESEL identification number", example = "02310345613")
         String pesel,
+
+        @Schema(description = "Date of birth extracted from PESEL", example = "2002-11-03")
         LocalDate birthDate,
+
+        @Schema(description = "Calculated age in years", example = "23")
         int age,
+
+        @Schema(description = "Gender extracted from PESEL", allowableValues = {"MALE", "FEMALE"}, example = "MALE")
         String gender
-) {
+){
     public static PatientDetailsResponse from(Patient patient) {
         LocalDate birthDate = extractBirthDate(patient.getPesel());
         int age = Period.between(birthDate, LocalDate.now()).getYears();
