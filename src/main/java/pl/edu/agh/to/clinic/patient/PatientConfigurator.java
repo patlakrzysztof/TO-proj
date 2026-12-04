@@ -15,7 +15,7 @@ public class PatientConfigurator {
     private void initPatients() {
         if(patientRepository.count() == 0) {
             Patient adam = new Patient("Adam", "Blasinski", "02310345613");
-            Patient julka = new Patient("Julia", "Sucha", "05312621229");
+            Patient julka = new Patient("Julia", "Sucha", "05312621224");
 
             patientRepository.save(adam);
             patientRepository.save(julka);

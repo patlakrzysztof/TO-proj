@@ -1,6 +1,10 @@
 package pl.edu.agh.to.clinic.patient;
 
+import jakarta.transaction.Transactional;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
+import pl.edu.agh.to.clinic.patient.dtos.CreatePatientRequest;
 
 import java.util.List;
 import java.util.Optional;
@@ -19,5 +23,18 @@ public class PatientService {
 
     public Optional<Patient> getPatientByPesel(String pesel) {
         return patientRepository.findByPesel(pesel);
+    }
+
+    public Optional<Patient> getPatientById(int id) {
+        return patientRepository.findById(id);
+    }
+
+    @Transactional
+    public Patient createPatient(CreatePatientRequest req) {
+        if(patientRepository.existsByPesel(req.pesel()))
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Patient with this pesel already exists");
+
+        Patient patient = new Patient(req.firstName(), req.lastName(), req.pesel());
+        return patientRepository.save(patient);
     }
 }

@@ -8,4 +8,5 @@ import java.util.Optional;
 @Repository
 public interface PatientRepository extends JpaRepository<Patient, Integer> {
     Optional<Patient> findByPesel(String pesel);
+    boolean existsByPesel(String pesel);
 }
