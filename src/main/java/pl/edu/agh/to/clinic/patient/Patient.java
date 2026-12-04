@@ -1,5 +1,6 @@
 package pl.edu.agh.to.clinic.patient;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
@@ -9,14 +10,20 @@ public class Patient {
     @Id
     @GeneratedValue
     private int id;
-    private String firstName;
-    private String lastName;
-    private String PESEL;
 
-    public Patient(String firstName, String lastName, String PESEL) {
+    @Column(nullable = false)
+    private String firstName;
+
+    @Column(nullable = false)
+    private String lastName;
+
+    @Column(unique=true, nullable = false)
+    private String pesel;
+
+    public Patient(String firstName, String lastName, String pesel) {
         this.firstName = firstName;
         this.lastName = lastName;
-        this.PESEL = PESEL;
+        this.pesel = pesel;
     }
 
     public Patient() {}
@@ -34,7 +41,7 @@ public class Patient {
         return lastName;
     }
 
-    public String getPESEL() {
-        return PESEL;
+    public String getPesel() {
+        return pesel;
     }
 }
