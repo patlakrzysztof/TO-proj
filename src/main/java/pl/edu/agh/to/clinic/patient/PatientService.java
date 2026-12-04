@@ -5,7 +5,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 import pl.edu.agh.to.clinic.patient.dtos.CreatePatientRequest;
+import pl.edu.agh.to.clinic.patient.dtos.PatientDetailsResponse;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -27,6 +29,10 @@ public class PatientService {
 
     public Optional<Patient> getPatientById(int id) {
         return patientRepository.findById(id);
+    }
+
+    public Optional<PatientDetailsResponse> getPatientDetails(int id) {
+        return patientRepository.findById(id).map(PatientDetailsResponse::from);
     }
 
     @Transactional
