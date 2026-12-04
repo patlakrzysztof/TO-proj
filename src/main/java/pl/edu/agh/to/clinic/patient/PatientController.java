@@ -68,7 +68,7 @@ public class PatientController {
                     description = "Patient successfully created",
                     content = @Content
             ),
-            @ApiResponse(responseCode = "400", description = "Invalid request payload", content = @Content),
+            @ApiResponse(responseCode = "400", description = "Invalid request payload or invalid PESEL number", content = @Content),
             @ApiResponse(responseCode = "409", description = "Patient with this pesel already exists", content = @Content)
     })
     public Patient createPatient(@Valid @RequestBody CreatePatientRequest req) {
