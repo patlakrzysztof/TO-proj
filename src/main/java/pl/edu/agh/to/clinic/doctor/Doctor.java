@@ -19,7 +19,7 @@ public class Doctor {
     private String lastName;
 
     @Column(unique=true, nullable = false)
-    @PWZ(message = "Invalid PWZ number")
+    @PWZ
     private String pwz;
 
     @Column(nullable = false)
@@ -45,10 +45,6 @@ public class Doctor {
     public String getLastName() {
         return lastName;
     }
-    public String getPwz() {
-        return pwz;
-    }
-    public String getSpecialization() {
-        return specialization;
-    }
+    public String getPwz() {return pwz;}
+    public String getSpecialization() {return specialization;}
 }
