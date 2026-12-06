@@ -23,7 +23,7 @@ export function MethodBadge({ method, className }: { method: HttpMethod; classNa
   )
 }
 
-/** Mała etykieta „METODA /ścieżka” pokazująca, który endpoint obsługuje dany element UI. */
+/** Small "METHOD /path" label showing which endpoint a given UI element calls. */
 export function EndpointTag({ method, path, className }: { method: HttpMethod; path: string; className?: string }) {
   return (
     <span className={cn("inline-flex items-center gap-1.5 text-xs text-muted-foreground", className)}>

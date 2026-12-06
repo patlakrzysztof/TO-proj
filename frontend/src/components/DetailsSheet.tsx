@@ -14,7 +14,7 @@ interface Props {
   onClose: () => void
 }
 
-/** Szczegóły rekordu pobierane z GET /{path}/{id} (DetailsResponse). */
+/** Record details fetched from GET /{path}/{id} (DetailsResponse). */
 export function DetailsSheet({ def, id, onClose }: Props) {
   const query = useQuery({
     queryKey: [def.key, "details", id],
@@ -37,7 +37,7 @@ export function DetailsSheet({ def, id, onClose }: Props) {
     <Sheet open={id !== null && !query.isError} onOpenChange={(o) => !o && onClose()}>
       <SheetContent className="w-full gap-0 sm:max-w-md">
         <SheetHeader className="border-b">
-          <SheetTitle>{data ? def.displayName(data) : "Ładowanie…"}</SheetTitle>
+          <SheetTitle>{data ? def.displayName(data) : "Loading…"}</SheetTitle>
           <SheetDescription asChild>
             <div>
               <EndpointTag method="GET" path={`${def.path}/${id ?? ""}`} />
@@ -64,7 +64,7 @@ export function DetailsSheet({ def, id, onClose }: Props) {
                   </div>
                 ))}
               </dl>
-              <p className="mt-5 mb-1.5 text-xs font-medium text-muted-foreground">Surowa odpowiedź JSON</p>
+              <p className="mt-5 mb-1.5 text-xs font-medium text-muted-foreground">Raw JSON response</p>
               <pre className="overflow-x-auto rounded-lg bg-zinc-950 p-3 font-mono text-xs leading-relaxed text-zinc-100">
                 {JSON.stringify(data, null, 2)}
               </pre>

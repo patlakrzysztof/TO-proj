@@ -6,7 +6,7 @@ import { RequestLog } from "@/components/RequestLog"
 import { ResourcePage } from "@/components/ResourcePage"
 import { RESOURCES } from "@/lib/resources"
 
-// Zakładka trzymana w #hash. Ścieżki /patients itd. należą do API, więc nie używamy ich jako tras.
+// The active tab lives in the #hash. Paths like /patients belong to the API, so they are not used as routes.
 function useHashTab(defaultTab: string) {
   const read = () => {
     const h = window.location.hash.replace("#", "")
@@ -38,7 +38,7 @@ export default function App() {
             </div>
             <div className="leading-tight">
               <h1 className="font-semibold">Clinic</h1>
-              <p className="text-xs text-muted-foreground">Panel REST API · Technologie Obiektowe</p>
+              <p className="text-xs text-muted-foreground">REST API panel · Object-Oriented Technologies</p>
             </div>
           </div>
           <nav className="flex gap-1">

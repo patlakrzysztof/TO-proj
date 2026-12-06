@@ -8,7 +8,7 @@ import App from "./App"
 import "./index.css"
 
 const queryClient = new QueryClient({
-  // Błędy zapytań GET pokazujemy jako toast, chyba że komponent obsługuje je sam (meta.silent).
+  // GET query errors are shown as a toast, unless the component handles them itself (meta.silent).
   queryCache: new QueryCache({
     onError: (err, query) => {
       if (!query.meta?.silent) notifyError(err)

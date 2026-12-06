@@ -7,7 +7,7 @@ export interface LogEntry {
   at: Date
   method: HttpMethod
   url: string
-  /** 0 = brak odpowiedzi (błąd sieci) */
+  /** 0 = no response (network error) */
   status: number
   statusText: string
   durationMs: number
@@ -15,7 +15,7 @@ export interface LogEntry {
   responseBody?: unknown
 }
 
-/** Błąd zwrócony przez backend (albo brak połączenia, wtedy status = 0). */
+/** Error returned by the backend (or a network failure, then status = 0). */
 export class ApiError extends Error {
   readonly status: number
   readonly title: string
@@ -45,7 +45,7 @@ export class ApiError extends Error {
   }
 }
 
-// ---------- log zapytań (prosty store pod useSyncExternalStore) ----------
+// ---------- request log (a tiny store for useSyncExternalStore) ----------
 
 const MAX_LOG = 60
 let logEntries: LogEntry[] = []
@@ -100,7 +100,7 @@ async function readBody(res: Response): Promise<unknown> {
   }
 }
 
-/** Wyciąga czytelny komunikat z odpowiedzi błędu Springa (lub ProblemDetail). */
+/** Extracts a readable message from a Spring error response (or ProblemDetail). */
 function parseSpringError(body: unknown, res: Response) {
   const statusText = res.statusText || STATUS_TEXT[res.status] || "Error"
   if (body && typeof body === "object") {
@@ -138,14 +138,14 @@ export async function api<T>(method: HttpMethod, url: string, body?: unknown): P
       method,
       url,
       status: 0,
-      statusText: "Brak połączenia",
+      statusText: "No connection",
       durationMs: Math.round(performance.now() - started),
       requestBody: body,
     })
     throw new ApiError({
       status: 0,
-      title: "Brak połączenia z serwerem",
-      message: "Nie udało się połączyć z backendem. Czy aplikacja Spring działa na porcie 8080?",
+      title: "Cannot reach the server",
+      message: "Could not connect to the backend. Is the Spring application running on port 8080?",
       method,
       url,
     })
@@ -172,6 +172,6 @@ export async function api<T>(method: HttpMethod, url: string, body?: unknown): P
 }
 
 export function statusLabel(status: number, statusText?: string) {
-  if (status === 0) return "Brak połączenia"
+  if (status === 0) return "No connection"
   return `${status} ${statusText || STATUS_TEXT[status] || ""}`.trim()
 }

@@ -36,7 +36,7 @@ function LogItem({ entry }: { entry: LogEntry }) {
       <div className="-mt-1 flex justify-between pr-4 pb-2 pl-[2.6rem] text-[11px] text-muted-foreground">
         <span>{entry.statusText}</span>
         <span>
-          {entry.at.toLocaleTimeString("pl-PL")} · {entry.durationMs} ms
+          {entry.at.toLocaleTimeString("en-GB")} · {entry.durationMs} ms
         </span>
       </div>
       {open && (
@@ -49,25 +49,25 @@ function LogItem({ entry }: { entry: LogEntry }) {
   )
 }
 
-/** Historia wszystkich wywołań API z tej sesji: metoda, URL, status i body. */
+/** History of all API calls in this session: method, URL, status and body. */
 export function RequestLog() {
   const entries = useRequestLog()
   return (
     <Card className="gap-0 overflow-hidden py-0 shadow-sm lg:sticky lg:top-20">
       <CardHeader className="border-b py-4">
         <CardTitle className="flex items-center gap-2 text-base">
-          <Activity className="size-4 text-primary" /> Log zapytań
+          <Activity className="size-4 text-primary" /> Request log
         </CardTitle>
-        <CardDescription>Każde wywołanie API. Kliknij, żeby zobaczyć body.</CardDescription>
+        <CardDescription>Every API call. Click an entry to see its body.</CardDescription>
         <CardAction>
           <Button variant="ghost" size="sm" onClick={clearRequestLog} disabled={entries.length === 0}>
-            <Trash /> Wyczyść
+            <Trash /> Clear
           </Button>
         </CardAction>
       </CardHeader>
       <div className="h-[calc(100vh-14rem)] min-h-80 overflow-y-auto">
         {entries.length === 0 ? (
-          <p className="px-4 py-10 text-center text-sm text-muted-foreground">Brak zapytań</p>
+          <p className="px-4 py-10 text-center text-sm text-muted-foreground">No requests yet</p>
         ) : (
           <ul>
             {entries.map((e) => (

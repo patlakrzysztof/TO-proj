@@ -1,7 +1,7 @@
 import { toast } from "sonner"
 import { ApiError, statusLabel } from "@/api/client"
 
-/** Toast błędu: tytuł = status HTTP + nazwa błędu, opis = komunikat z backendu. */
+/** Error toast: title = HTTP status + error name, description = message from the backend. */
 export function notifyError(err: unknown) {
   if (err instanceof ApiError) {
     if (err.isNetworkError) {
@@ -15,7 +15,7 @@ export function notifyError(err: unknown) {
     })
     return
   }
-  toast.error("Nieoczekiwany błąd", { description: err instanceof Error ? err.message : String(err) })
+  toast.error("Unexpected error", { description: err instanceof Error ? err.message : String(err) })
 }
 
 export function notifySuccess(title: string, method: string, url: string, status: number) {

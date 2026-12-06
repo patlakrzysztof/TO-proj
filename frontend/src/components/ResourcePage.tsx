@@ -23,7 +23,7 @@ import { EndpointTag } from "@/components/EndpointTag"
 import { listUrl, resourceApi } from "@/api/resources"
 import { notifyError, notifySuccess } from "@/lib/notify"
 import type { ResourceDef, Row } from "@/lib/resources"
-import { cn, plural } from "@/lib/utils"
+import { capitalize, cn, plural } from "@/lib/utils"
 
 type DeleteTarget = { id: number | string; label: string }
 
@@ -52,7 +52,7 @@ export function ResourcePage({ def }: { def: ResourceDef }) {
   const remove = useMutation({
     mutationFn: (target: DeleteTarget) => resourceApi.remove(def, target.id),
     onSuccess: (_, target) => {
-      notifySuccess(`Usunięto ${def.accusative} ${target.label}`, "DELETE", `${def.path}/${target.id}`, 204)
+      notifySuccess(`${capitalize(def.singular)} ${target.label} deleted`, "DELETE", `${def.path}/${target.id}`, 204)
       queryClient.invalidateQueries({ queryKey: [def.key] })
       setDeleteTarget(null)
     },
@@ -81,7 +81,7 @@ export function ResourcePage({ def }: { def: ResourceDef }) {
             </div>
           </div>
           <Button onClick={() => setCreateOpen(true)}>
-            <Plus /> Dodaj {def.accusative}
+            <Plus /> Add {def.singular}
           </Button>
         </div>
         <div className="flex flex-wrap gap-x-4 gap-y-1.5">
@@ -93,7 +93,7 @@ export function ResourcePage({ def }: { def: ResourceDef }) {
       </CardHeader>
 
       <CardContent className="p-0">
-        {/* Pasek narzędzi */}
+        {/* Toolbar */}
         <div className="grid gap-3 border-b p-4 lg:grid-cols-[1fr_auto]">
           <form
             className="flex flex-col gap-1.5"
@@ -113,14 +113,14 @@ export function ResourcePage({ def }: { def: ResourceDef }) {
                 />
               </div>
               <Button type="submit" variant="secondary">
-                Filtruj
+                Filter
               </Button>
               {filter && (
                 <Button
                   type="button"
                   variant="ghost"
                   size="icon"
-                  aria-label="Wyczyść filtr"
+                  aria-label="Clear filter"
                   onClick={() => {
                     setFilter("")
                     setFilterInput("")
@@ -146,37 +146,37 @@ export function ResourcePage({ def }: { def: ResourceDef }) {
                 />
               </div>
               <Button variant="outline" disabled={!idValid} onClick={() => setDetailsId(Number(parsedId))}>
-                <Eye /> Pobierz
+                <Eye /> Get
               </Button>
               <Button
                 variant="outline"
                 className="text-destructive hover:text-destructive"
                 disabled={!idValid}
-                onClick={() => setDeleteTarget({ id: parsedId, label: `o ID ${parsedId}` })}
+                onClick={() => setDeleteTarget({ id: parsedId, label: `with ID ${parsedId}` })}
               >
-                <Trash2 /> Usuń
+                <Trash2 /> Delete
               </Button>
             </div>
-            <span className="text-xs text-muted-foreground">Operacje po dowolnym ID (np. nieistniejącym, żeby zobaczyć 404)</span>
+            <span className="text-xs text-muted-foreground">Operations on any ID (e.g. a non-existent one, to see a 404)</span>
           </div>
         </div>
 
-        {/* Tabela */}
+        {/* Table */}
         <div className="flex items-center justify-between px-4 pt-3 pb-1 text-xs text-muted-foreground">
           <span>
             {list.isSuccess && (
               <>
-                {plural(rows.length, "rekord", "rekordy", "rekordów")}
+                {plural(rows.length, "record", "records")}
                 {filter && (
                   <>
-                    {" "}dla {def.filter.label} = <code className="font-mono">{filter}</code>
+                    {" "}for {def.filter.label} = <code className="font-mono">{filter}</code>
                   </>
                 )}
               </>
             )}
           </span>
           <Button variant="ghost" size="sm" onClick={() => list.refetch()} disabled={list.isFetching}>
-            <RefreshCw className={cn(list.isFetching && "animate-spin")} /> Odśwież
+            <RefreshCw className={cn(list.isFetching && "animate-spin")} /> Refresh
           </Button>
         </div>
         <Table>
@@ -187,7 +187,7 @@ export function ResourcePage({ def }: { def: ResourceDef }) {
                   {c.label}
                 </TableHead>
               ))}
-              <TableHead className="w-24 px-4 text-right">Akcje</TableHead>
+              <TableHead className="w-24 px-4 text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -202,7 +202,7 @@ export function ResourcePage({ def }: { def: ResourceDef }) {
             ) : list.isError ? (
               <TableRow>
                 <TableCell colSpan={def.columns.length + 1} className="px-4 py-10 text-center text-sm text-destructive">
-                  Nie udało się pobrać danych. Szczegóły w powiadomieniu i w logu zapytań.
+                  Could not load data. See the notification and the request log for details.
                 </TableCell>
               </TableRow>
             ) : rows.length === 0 ? (
@@ -210,7 +210,7 @@ export function ResourcePage({ def }: { def: ResourceDef }) {
                 <TableCell colSpan={def.columns.length + 1} className="py-12 text-center">
                   <div className="flex flex-col items-center gap-2 text-muted-foreground">
                     <Inbox className="size-8 opacity-50" />
-                    <span className="text-sm">{filter ? "Brak wyników dla tego filtra" : "Brak rekordów. Dodaj pierwszy!"}</span>
+                    <span className="text-sm">{filter ? "No results for this filter" : "No records yet. Add the first one!"}</span>
                   </div>
                 </TableCell>
               </TableRow>
@@ -230,7 +230,7 @@ export function ResourcePage({ def }: { def: ResourceDef }) {
                     <div className="flex justify-end gap-1" onClick={(e) => e.stopPropagation()}>
                       <Tooltip>
                         <TooltipTrigger asChild>
-                          <Button variant="ghost" size="icon" className="size-8" onClick={() => setDetailsId(row.id)} aria-label="Szczegóły">
+                          <Button variant="ghost" size="icon" className="size-8" onClick={() => setDetailsId(row.id)} aria-label="Details">
                             <Eye />
                           </Button>
                         </TooltipTrigger>
@@ -243,7 +243,7 @@ export function ResourcePage({ def }: { def: ResourceDef }) {
                             size="icon"
                             className="size-8 text-destructive hover:bg-destructive/10 hover:text-destructive"
                             onClick={() => setDeleteTarget({ id: row.id, label: def.displayName(row) })}
-                            aria-label="Usuń"
+                            aria-label="Delete"
                           >
                             <Trash2 />
                           </Button>
@@ -266,17 +266,17 @@ export function ResourcePage({ def }: { def: ResourceDef }) {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>
-              Usunąć {def.accusative} {deleteTarget?.label}?
+              Delete {def.singular} {deleteTarget?.label}?
             </AlertDialogTitle>
             <AlertDialogDescription asChild>
               <div className="flex flex-col gap-2">
                 <EndpointTag method="DELETE" path={`${def.path}/${deleteTarget?.id ?? ""}`} />
-                <span>Tej operacji nie można cofnąć.</span>
+                <span>This action cannot be undone.</span>
               </div>
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={remove.isPending}>Anuluj</AlertDialogCancel>
+            <AlertDialogCancel disabled={remove.isPending}>Cancel</AlertDialogCancel>
             <AlertDialogAction
               className="bg-destructive text-white hover:bg-destructive/90"
               disabled={remove.isPending}
@@ -286,7 +286,7 @@ export function ResourcePage({ def }: { def: ResourceDef }) {
               }}
             >
               {remove.isPending && <Loader2 className="animate-spin" />}
-              Usuń
+              Delete
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

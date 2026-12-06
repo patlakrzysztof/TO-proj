@@ -1,4 +1,4 @@
-// Generatory poprawnych danych testowych (zgodnych z walidacją backendu).
+// Generators of valid sample data (accepted by the backend validation).
 
 const rnd = (min: number, max: number) => Math.floor(Math.random() * (max - min + 1)) + min
 const pick = <T,>(arr: readonly T[]) => arr[rnd(0, arr.length - 1)]
@@ -6,13 +6,13 @@ const pick = <T,>(arr: readonly T[]) => arr[rnd(0, arr.length - 1)]
 const MALE_FIRST = ["Jan", "Piotr", "Tomasz", "Michał", "Krzysztof", "Paweł", "Adam", "Marek", "Kacper", "Wojciech"]
 const FEMALE_FIRST = ["Anna", "Maria", "Katarzyna", "Julia", "Zofia", "Magdalena", "Agnieszka", "Natalia", "Ewa", "Ola"]
 const LAST = ["Nowak", "Wójcik", "Kamiński", "Lewandowski", "Zieliński", "Szymański", "Dąbrowski", "Mazur", "Krawczyk", "Kaczmarek"]
-const SPECIALIZATIONS = ["Kardiologia", "Pediatria", "Dermatologia", "Neurologia", "Ortopedia", "Okulistyka", "Laryngologia", "Interna"]
+const SPECIALIZATIONS = ["Cardiology", "Pediatrics", "Dermatology", "Neurology", "Orthopedics", "Ophthalmology", "Laryngology", "Internal medicine"]
 
 function feminize(last: string) {
   return last.endsWith("ski") || last.endsWith("cki") ? last.slice(0, -1) + "a" : last
 }
 
-/** PESEL z poprawną sumą kontrolną; płeć zgodna z wylosowanym imieniem. */
+/** PESEL with a valid checksum; gender matches the generated first name. */
 export function generatePesel(male: boolean): string {
   const year = rnd(1950, 2010)
   const month = rnd(1, 12)
@@ -32,7 +32,7 @@ export function generatePesel(male: boolean): string {
   return digits.join("")
 }
 
-/** Numer PWZ: 7 cyfr, pierwsza (kontrolna) = suma(d_i * i) mod 11, różna od 0 i 10. */
+/** PWZ number: 7 digits, the first (check) digit = sum(d_i * i) mod 11, never 0 or 10. */
 export function generatePwz(): string {
   for (;;) {
     const d = Array.from({ length: 6 }, () => rnd(0, 9))

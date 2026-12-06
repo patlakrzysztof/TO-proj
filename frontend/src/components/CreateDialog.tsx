@@ -10,7 +10,7 @@ import { EndpointTag } from "@/components/EndpointTag"
 import { resourceApi } from "@/api/resources"
 import { notifyError, notifySuccess } from "@/lib/notify"
 import type { ResourceDef, Row } from "@/lib/resources"
-import { cn } from "@/lib/utils"
+import { capitalize, cn } from "@/lib/utils"
 
 interface Props {
   def: ResourceDef
@@ -31,12 +31,12 @@ export function CreateDialog({ def, open, onOpenChange, onCreated }: Props) {
   const mutation = useMutation({
     mutationFn: (body: Record<string, string>) => resourceApi.create(def, body),
     onSuccess: (row) => {
-      notifySuccess(`Dodano ${def.accusative} ${def.displayName(row)}`, "POST", def.path, 201)
+      notifySuccess(`${capitalize(def.singular)} ${def.displayName(row)} added`, "POST", def.path, 201)
       queryClient.invalidateQueries({ queryKey: [def.key] })
       onCreated(row)
       onOpenChange(false)
     },
-    // Dialog zostaje otwarty, żeby można było poprawić dane.
+    // The dialog stays open so the data can be corrected.
     onError: notifyError,
   })
 
@@ -45,11 +45,11 @@ export function CreateDialog({ def, open, onOpenChange, onCreated }: Props) {
       <DialogContent className="sm:max-w-md">
         <form onSubmit={handleSubmit((values) => mutation.mutate(values))} noValidate>
           <DialogHeader>
-            <DialogTitle>Dodaj {def.accusative}</DialogTitle>
+            <DialogTitle>Add {def.singular}</DialogTitle>
             <DialogDescription asChild>
               <div className="flex flex-col gap-2">
                 <EndpointTag method="POST" path={def.path} />
-                <span>Format pól (np. PESEL, PWZ) sprawdza backend. Błędne dane zwrócą 400.</span>
+                <span>Field formats (e.g. PESEL, PWZ) are validated by the backend. Invalid data returns 400.</span>
               </div>
             </DialogDescription>
           </DialogHeader>
@@ -66,7 +66,7 @@ export function CreateDialog({ def, open, onOpenChange, onCreated }: Props) {
                     autoComplete="off"
                     aria-invalid={!!error}
                     className={cn(f.mono && "font-mono")}
-                    {...register(f.key, { validate: (v) => v.trim().length > 0 || "To pole jest wymagane" })}
+                    {...register(f.key, { validate: (v) => v.trim().length > 0 || "This field is required" })}
                   />
                   {error ? (
                     <p className="text-xs text-destructive">{String(error.message)}</p>
@@ -80,15 +80,15 @@ export function CreateDialog({ def, open, onOpenChange, onCreated }: Props) {
 
           <DialogFooter className="gap-2 sm:justify-between">
             <Button type="button" variant="ghost" onClick={() => reset(def.sample())}>
-              <Sparkles /> Wypełnij przykładem
+              <Sparkles /> Fill with sample data
             </Button>
             <div className="flex gap-2">
               <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-                Anuluj
+                Cancel
               </Button>
               <Button type="submit" disabled={mutation.isPending}>
                 {mutation.isPending && <Loader2 className="animate-spin" />}
-                Zapisz
+                Save
               </Button>
             </div>
           </DialogFooter>

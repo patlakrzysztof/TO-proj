@@ -21,20 +21,20 @@ export interface DetailDef {
 }
 
 /**
- * Deklaratywny opis zasobu REST. Każdy zasób ma ten sam zestaw endpointów:
- *   GET    {path}?{filter.param}=   lista (opcjonalnie filtrowana)
- *   GET    {path}/{id}              szczegóły
- *   POST   {path}                   utworzenie
- *   DELETE {path}/{id}              usunięcie
- * Dodanie nowego zasobu = nowy wpis w tablicy RESOURCES.
+ * Declarative description of a REST resource. Every resource has the same set of endpoints:
+ *   GET    {path}?{filter.param}=   list (optionally filtered)
+ *   GET    {path}/{id}              details
+ *   POST   {path}                   create
+ *   DELETE {path}/{id}              delete
+ * Adding a new resource = adding a new entry to the RESOURCES array.
  */
 export interface ResourceDef {
   key: string
   path: string
   title: string
   description: string
-  /** biernik l.poj., np. „pacjenta” (Dodano pacjenta…) */
-  accusative: string
+  /** singular, lower case, e.g. "patient" (Add patient, Patient … added) */
+  singular: string
   icon: LucideIcon
   columns: FieldDef[]
   formFields: FieldDef[]
@@ -44,36 +44,40 @@ export interface ResourceDef {
   sample: () => Record<string, string>
 }
 
-const GENDER: Record<string, string> = { MALE: "Mężczyzna", FEMALE: "Kobieta" }
+const GENDER: Record<string, string> = { MALE: "Male", FEMALE: "Female" }
 
 export const RESOURCES: ResourceDef[] = [
   {
     key: "patients",
     path: "/patients",
-    title: "Pacjenci",
-    description: "Rejestr pacjentów przychodni. Data urodzenia, wiek i płeć są wyliczane z numeru PESEL.",
-    accusative: "pacjenta",
+    title: "Patients",
+    description: "Registry of clinic patients. Date of birth, age and gender are derived from the PESEL number.",
+    singular: "patient",
     icon: Users,
     columns: [
       { key: "id", label: "ID", mono: true },
-      { key: "firstName", label: "Imię" },
-      { key: "lastName", label: "Nazwisko" },
+      { key: "firstName", label: "First name" },
+      { key: "lastName", label: "Last name" },
       { key: "pesel", label: "PESEL", mono: true },
     ],
     formFields: [
-      { key: "firstName", label: "Imię", placeholder: "Jan" },
-      { key: "lastName", label: "Nazwisko", placeholder: "Kowalski" },
-      { key: "pesel", label: "PESEL", placeholder: "54102715353", hint: "11 cyfr z poprawną sumą kontrolną (walidacja @PESEL)", mono: true },
+      { key: "firstName", label: "First name", placeholder: "Jan" },
+      { key: "lastName", label: "Last name", placeholder: "Kowalski" },
+      { key: "pesel", label: "PESEL", placeholder: "54102715353", hint: "11 digits with a valid checksum (@PESEL validation)", mono: true },
     ],
-    filter: { param: "pesel", label: "PESEL", placeholder: "Szukaj po PESEL…" },
+    filter: { param: "pesel", label: "PESEL", placeholder: "Search by PESEL…" },
     details: [
       { key: "id", label: "ID", mono: true },
-      { key: "firstName", label: "Imię" },
-      { key: "lastName", label: "Nazwisko" },
+      { key: "firstName", label: "First name" },
+      { key: "lastName", label: "Last name" },
       { key: "pesel", label: "PESEL", mono: true },
-      { key: "birthDate", label: "Data urodzenia", format: (v) => (v ? new Date(String(v)).toLocaleDateString("pl-PL") : "-") },
-      { key: "age", label: "Wiek", format: (v) => plural(Number(v), "rok", "lata", "lat") },
-      { key: "gender", label: "Płeć", format: (v) => GENDER[String(v)] ?? String(v) },
+      {
+        key: "birthDate",
+        label: "Date of birth",
+        format: (v) => (v ? new Date(String(v)).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) : "-"),
+      },
+      { key: "age", label: "Age", format: (v) => plural(Number(v), "year", "years") },
+      { key: "gender", label: "Gender", format: (v) => GENDER[String(v)] ?? String(v) },
     ],
     displayName: (r) => `${r.firstName} ${r.lastName}`,
     sample: samplePatient,
@@ -81,30 +85,30 @@ export const RESOURCES: ResourceDef[] = [
   {
     key: "doctors",
     path: "/doctors",
-    title: "Lekarze",
-    description: "Lekarze zatrudnieni w przychodni, identyfikowani numerem prawa wykonywania zawodu (PWZ).",
-    accusative: "lekarza",
+    title: "Doctors",
+    description: "Doctors employed at the clinic, identified by their medical license number (PWZ).",
+    singular: "doctor",
     icon: Stethoscope,
     columns: [
       { key: "id", label: "ID", mono: true },
-      { key: "firstName", label: "Imię" },
-      { key: "lastName", label: "Nazwisko" },
+      { key: "firstName", label: "First name" },
+      { key: "lastName", label: "Last name" },
       { key: "pwz", label: "PWZ", mono: true },
-      { key: "specialization", label: "Specjalizacja" },
+      { key: "specialization", label: "Specialization" },
     ],
     formFields: [
-      { key: "firstName", label: "Imię", placeholder: "Anna" },
-      { key: "lastName", label: "Nazwisko", placeholder: "Nowak" },
-      { key: "pwz", label: "Numer PWZ", placeholder: "5425740", hint: "7 cyfr, pierwsza to cyfra kontrolna (walidacja @PWZ)", mono: true },
-      { key: "specialization", label: "Specjalizacja", placeholder: "Kardiologia" },
+      { key: "firstName", label: "First name", placeholder: "Anna" },
+      { key: "lastName", label: "Last name", placeholder: "Nowak" },
+      { key: "pwz", label: "PWZ number", placeholder: "5425740", hint: "7 digits, the first one is a check digit (@PWZ validation)", mono: true },
+      { key: "specialization", label: "Specialization", placeholder: "Cardiology" },
     ],
-    filter: { param: "pwz", label: "PWZ", placeholder: "Szukaj po numerze PWZ…" },
+    filter: { param: "pwz", label: "PWZ", placeholder: "Search by PWZ number…" },
     details: [
       { key: "id", label: "ID", mono: true },
-      { key: "firstName", label: "Imię" },
-      { key: "lastName", label: "Nazwisko" },
-      { key: "pwz", label: "Numer PWZ", mono: true },
-      { key: "specialization", label: "Specjalizacja" },
+      { key: "firstName", label: "First name" },
+      { key: "lastName", label: "Last name" },
+      { key: "pwz", label: "PWZ number", mono: true },
+      { key: "specialization", label: "Specialization" },
     ],
     displayName: (r) => `${r.firstName} ${r.lastName}`,
     sample: sampleDoctor,
@@ -112,21 +116,21 @@ export const RESOURCES: ResourceDef[] = [
   {
     key: "offices",
     path: "/offices",
-    title: "Gabinety",
-    description: "Gabinety lekarskie w przychodni, identyfikowane numerem.",
-    accusative: "gabinet",
+    title: "Offices",
+    description: "Doctor's offices in the clinic, identified by their number.",
+    singular: "office",
     icon: DoorOpen,
     columns: [
       { key: "id", label: "ID", mono: true },
-      { key: "number", label: "Numer gabinetu", mono: true },
+      { key: "number", label: "Office number", mono: true },
     ],
-    formFields: [{ key: "number", label: "Numer gabinetu", placeholder: "0-1", mono: true }],
-    filter: { param: "number", label: "numer", placeholder: "Szukaj po numerze gabinetu…" },
+    formFields: [{ key: "number", label: "Office number", placeholder: "0-1", mono: true }],
+    filter: { param: "number", label: "number", placeholder: "Search by office number…" },
     details: [
       { key: "id", label: "ID", mono: true },
-      { key: "number", label: "Numer gabinetu", mono: true },
+      { key: "number", label: "Office number", mono: true },
     ],
-    displayName: (r) => `nr ${r.number}`,
+    displayName: (r) => String(r.number),
     sample: sampleOffice,
   },
 ]
