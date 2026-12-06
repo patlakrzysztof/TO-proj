@@ -9,4 +9,7 @@ public record CreateOfficeRequest(
         @NotBlank(message="Office number is required")
         String number
 ) {
+    public CreateOfficeRequest {
+        number = number == null ? null : number.strip();
+    }
 }
