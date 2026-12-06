@@ -2,6 +2,7 @@ plugins {
 	id 'java'
 	id 'org.springframework.boot' version '4.2.0'
 	id 'io.spring.dependency-management' version '1.1.7'
+	id 'com.github.node-gradle.node' version '7.1.0'
 }
 
 group = 'pl.edu.agh.to'
@@ -29,6 +30,31 @@ dependencies {
 	runtimeOnly 'com.h2database:h2'
     testImplementation 'org.springframework.boot:spring-boot-starter-data-jpa-test'
     testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
+}
+
+node {
+	download = true
+	version = '26.14.0'
+	nodeProjectDir = file('frontend')
+}
+
+def buildFrontend = tasks.register('buildFrontend', com.github.gradle.node.npm.task.NpmTask) {
+	description = 'Buduje frontend (npm run build) do frontend/dist'
+	group = 'build'
+	dependsOn tasks.named('npmInstall')
+	args = ['run', 'build']
+	inputs.dir('frontend/src')
+	inputs.dir('frontend/public')
+	inputs.files('frontend/package.json', 'frontend/package-lock.json', 'frontend/index.html',
+			'frontend/vite.config.ts', 'frontend/tsconfig.json', 'frontend/tsconfig.app.json', 'frontend/tsconfig.node.json')
+	outputs.dir('frontend/dist')
+}
+
+tasks.named('processResources') {
+	dependsOn buildFrontend
+	from('frontend/dist') {
+		into 'static'
+	}
 }
 
 tasks.named('test') {

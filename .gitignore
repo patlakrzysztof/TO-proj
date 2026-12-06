@@ -36,5 +36,11 @@ out/
 ### VS Code ###
 .vscode/
 
-### helper files ###
-instrukcje.md
+### Frontend ###
+frontend/node_modules/
+frontend/dist/
+frontend/*.tsbuildinfo
+
+### H2 database file ###
+*.mv.db
+*.trace.db

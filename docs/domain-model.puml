@@ -1,0 +1,67 @@
+@startuml
+title Clinic - domain model (milestone 1)
+
+hide empty methods
+hide circle
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #0F766E
+  StereotypeFontColor #0F766E
+}
+skinparam note {
+  BackgroundColor #F0FDFA
+  BorderColor #99F6E4
+}
+
+class Patient <<Entity>> {
+  - id : int {id}
+  - firstName : String {required}
+  - lastName : String {required}
+  - pesel : String {unique, valid PESEL}
+  .. derived from PESEL ..
+  - /birthDate : LocalDate
+  - /age : int
+  - /gender : String {MALE | FEMALE}
+}
+
+class Doctor <<Entity>> {
+  - id : int {id}
+  - firstName : String {required}
+  - lastName : String {required}
+  - pwz : String {unique, valid PWZ}
+  - specialization : String {required}
+}
+
+class Office <<Entity>> {
+  - id : int {id}
+  - number : String {unique, required}
+}
+
+note bottom of Patient
+  <b>Business rules</b>
+  * PESEL must be valid: 11 digits,
+    correct checksum and date of birth
+  * no two patients with the same PESEL
+  * all fields are required
+end note
+
+note bottom of Doctor
+  <b>Business rules</b>
+  * PWZ: 7 digits, the first one is a check digit
+    equal to sum of d[i] * i mod 11, never 0
+  * no two doctors with the same PWZ
+  * a doctor must have a specialization
+  * all fields are required
+end note
+
+note bottom of Office
+  <b>Business rules</b>
+  * the office number is unique
+    within the clinic
+  * the number is required
+end note
+
+@enduml
