@@ -1,0 +1,77 @@
+package pl.edu.agh.to.clinic.doctor;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+import pl.edu.agh.to.clinic.doctor.dtos.CreateDoctorRequest;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
+
+@ExtendWith(MockitoExtension.class)
+class DoctorServiceTest {
+
+    @Mock
+    private DoctorRepository doctorRepository;
+
+    @InjectMocks
+    private DoctorService doctorService;
+
+    @Test
+    void shouldCreateDoctorWhenPwzDoesNotExist() {
+        CreateDoctorRequest req = new CreateDoctorRequest("Arkadiusz", "Bupop", "4301371", "Surgeon");
+        when(doctorRepository.existsByPwz("4301371")).thenReturn(false);
+        // zwracamy ten sam obiekt ktory serwis przekazal do zapisu w repozytorium
+        when(doctorRepository.save(any(Doctor.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        Doctor created = doctorService.createDoctor(req);
+
+        assertThat(created.getFirstName()).isEqualTo("Arkadiusz");
+        assertThat(created.getLastName()).isEqualTo("Bupop");
+        assertThat(created.getPwz()).isEqualTo("4301371");
+        assertThat(created.getSpecialization()).isEqualTo("Surgeon");
+        verify(doctorRepository).save(any(Doctor.class));
+    }
+
+    @Test
+    void shouldThrowConflictWhenPwzAlreadyExists() {
+        CreateDoctorRequest req = new CreateDoctorRequest("Arkadiusz", "Bupop", "4301371", "Surgeon");
+        when(doctorRepository.existsByPwz("4301371")).thenReturn(true);
+
+        // 409 CONFLICT
+        assertThatThrownBy(() -> doctorService.createDoctor(req))
+                .isInstanceOf(ResponseStatusException.class)
+                .extracting(ex -> ((ResponseStatusException) ex).getStatusCode())
+                .isEqualTo(HttpStatus.CONFLICT);
+
+        verify(doctorRepository, never()).save(any());
+    }
+
+    @Test
+    void shouldDeleteDoctorWhenExists() {
+        when(doctorRepository.existsById(1)).thenReturn(true);
+
+        doctorService.deleteDoctor(1);
+
+        verify(doctorRepository).deleteById(1);
+    }
+
+    @Test
+    void shouldThrowNotFoundWhenDeletingNonExistentDoctor() {
+        when(doctorRepository.existsById(99)).thenReturn(false);
+
+        // 404
+        assertThatThrownBy(() -> doctorService.deleteDoctor(99))
+                .isInstanceOf(ResponseStatusException.class)
+                .extracting(ex -> ((ResponseStatusException) ex).getStatusCode())
+                .isEqualTo(HttpStatus.NOT_FOUND);
+
+        verify(doctorRepository, never()).deleteById(any());
+    }
+}
