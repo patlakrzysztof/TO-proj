@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import pl.edu.agh.to.clinic.patient.dtos.CreatePatientRequest;
 import pl.edu.agh.to.clinic.patient.dtos.PatientDetailsResponse;
+import pl.edu.agh.to.clinic.patient.dtos.PatientResponse;
 
 import java.util.List;
 
@@ -31,8 +32,8 @@ public class PatientController {
             description = "Retrieves all patients, or filters by PESEL if the query parameter is provided."
     )
     @ApiResponse(responseCode = "200", description ="Successfully retrieved the list of patients")
-    public List<Patient> getPatients(
-            @Parameter(description = "Optional 11-digit PESEL number to filter patients", example = "90010112345")
+    public List<PatientResponse> getPatients(
+            @Parameter(description = "Optional 11-digit PESEL number to filter patients", example = "02310345613")
             @RequestParam(required=false) String pesel) {
         if(pesel != null)
             return patientService.getPatientByPesel(pesel).map(List::of).orElse(List.of());
@@ -65,13 +66,12 @@ public class PatientController {
     @ApiResponses({
             @ApiResponse(
                     responseCode = "201",
-                    description = "Patient successfully created",
-                    content = @Content
+                    description = "Patient successfully created"
             ),
             @ApiResponse(responseCode = "400", description = "Invalid request payload or invalid PESEL number", content = @Content),
             @ApiResponse(responseCode = "409", description = "Patient with this pesel already exists", content = @Content)
     })
-    public Patient createPatient(@Valid @RequestBody CreatePatientRequest req) {
+    public PatientResponse createPatient(@Valid @RequestBody CreatePatientRequest req) {
         return patientService.createPatient(req);
     }
 
