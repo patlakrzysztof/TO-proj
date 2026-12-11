@@ -2,6 +2,7 @@ package pl.edu.agh.to.clinic.doctor.dtos;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import pl.edu.agh.to.clinic.doctor.Doctor;
+import pl.edu.agh.to.clinic.doctor.Specialization;
 
 
 @Schema(description = "Detailed doctor information")
@@ -18,8 +19,8 @@ public record DoctorDetailsResponse(
         @Schema(description = "7-digit Polish PWZ number", example = "5425740")
         String pwz,
 
-        @Schema(description = "Doctor's specialization", example = "Psychiatrist")
-        String specialization
+        @Schema(description = "Doctor's specialization", example = "PSYCHIATRIST")
+        Specialization specialization
 ){
     public static DoctorDetailsResponse from(Doctor doctor) {
 

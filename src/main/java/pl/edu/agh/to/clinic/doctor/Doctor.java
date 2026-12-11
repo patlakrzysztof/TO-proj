@@ -1,9 +1,6 @@
 package pl.edu.agh.to.clinic.doctor;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
 import pl.edu.agh.to.clinic.doctor.pwzvalid.PWZ;
 
 @Entity
@@ -23,9 +20,10 @@ public class Doctor {
     private String pwz;
 
     @Column(nullable = false)
-    private String specialization;
+    @Enumerated(EnumType.STRING)
+    private Specialization specialization;
 
-    public Doctor(String firstName, String lastName, String pwz, String specialization) {
+    public Doctor(String firstName, String lastName, String pwz, Specialization specialization) {
         this.firstName = firstName;
         this.lastName = lastName;
         this.pwz = pwz;
@@ -46,5 +44,5 @@ public class Doctor {
         return lastName;
     }
     public String getPwz() {return pwz;}
-    public String getSpecialization() {return specialization;}
+    public Specialization getSpecialization() {return specialization;}
 }

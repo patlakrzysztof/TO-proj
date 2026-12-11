@@ -2,6 +2,8 @@ package pl.edu.agh.to.clinic.doctor.dtos;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import pl.edu.agh.to.clinic.doctor.Specialization;
 import pl.edu.agh.to.clinic.doctor.pwzvalid.PWZ;
 
 @Schema(description = "Request payload for registering a new doctor")
@@ -19,9 +21,9 @@ public record CreateDoctorRequest(
         @PWZ
         String pwz,
 
-        @Schema(description = "Doctor's specialization", example = "Surgeon")
-        @NotBlank(message = "Specialization is required")
-        String specialization
+        @Schema(description = "Doctor's specialization", example = "SURGEON")
+        @NotNull(message = "Specialization is required")
+        Specialization specialization
 ) {
 
 }
