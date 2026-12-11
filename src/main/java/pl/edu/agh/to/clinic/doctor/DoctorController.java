@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import pl.edu.agh.to.clinic.doctor.dtos.CreateDoctorRequest;
 import pl.edu.agh.to.clinic.doctor.dtos.DoctorDetailsResponse;
+import pl.edu.agh.to.clinic.doctor.dtos.DoctorResponse;
 
 
 import java.util.List;
@@ -32,7 +33,7 @@ public class DoctorController {
             description = "Retrieves all doctors, or filters by PWZ number if the query parameter is provided."
     )
     @ApiResponse(responseCode = "200", description ="Successfully retrieved the list of doctors")
-    public List<Doctor> getDoctors(
+    public List<DoctorResponse> getDoctors(
             @Parameter(description = "Optional 7-digit PWZ number to filter doctors", example = "5425740")
             @RequestParam(required=false) String pwz) {
         if(pwz != null)
@@ -72,7 +73,7 @@ public class DoctorController {
             @ApiResponse(responseCode = "400", description = "Invalid request payload or invalid PWZ number", content = @Content),
             @ApiResponse(responseCode = "409", description = "Doctor with this PWZ number already exists", content = @Content)
     })
-    public Doctor createDoctor(@Valid @RequestBody CreateDoctorRequest req) {
+    public DoctorResponse createDoctor(@Valid @RequestBody CreateDoctorRequest req) {
         return doctorService.createDoctor(req);
     }
 

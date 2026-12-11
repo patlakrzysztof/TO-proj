@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 import pl.edu.agh.to.clinic.doctor.dtos.CreateDoctorRequest;
 import pl.edu.agh.to.clinic.doctor.dtos.DoctorDetailsResponse;
+import pl.edu.agh.to.clinic.doctor.dtos.DoctorResponse;
 
 import java.util.List;
 import java.util.Optional;
@@ -18,12 +19,12 @@ public class DoctorService {
         this.doctorRepository = doctorRepository;
     }
 
-    public List<Doctor> getDoctors() {
-        return doctorRepository.findAll();
+    public List<DoctorResponse> getDoctors() {
+        return doctorRepository.findAll().stream().map(DoctorResponse::from).toList();
     }
 
-    public Optional<Doctor> getDoctorByPwz(String pwz) {
-        return doctorRepository.findByPwz(pwz);
+    public Optional<DoctorResponse> getDoctorByPwz(String pwz) {
+        return doctorRepository.findByPwz(pwz).map(DoctorResponse::from);
     }
 
     public Optional<DoctorDetailsResponse> getDoctorDetails(int id) {
@@ -38,12 +39,12 @@ public class DoctorService {
     }
 
     @Transactional
-    public Doctor createDoctor(CreateDoctorRequest req) {
+    public DoctorResponse createDoctor(CreateDoctorRequest req) {
         if(doctorRepository.existsByPwz(req.pwz()))
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Doctor with this PWZ already exists");
 
         Doctor doctor = new Doctor(req.firstName(), req.lastName(), req.pwz(), req.specialization());
-        return doctorRepository.save(doctor);
+        return DoctorResponse.from(doctorRepository.save(doctor));
     }
 }
 
