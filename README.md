@@ -45,6 +45,8 @@ Then open **http://localhost:8080**. Stop the application with `Ctrl+C` (in Inte
 
 ![Domain model UML class diagram](docs/domain-model.png)
 
+A doctor's specialization is not free text: it is one of the values of the `Specialization` enumeration (e.g. `SURGEON`, `PSYCHIATRIST`, `GENERAL_PRACTITIONER`).
+
 The diagram source is [`docs/domain-model.puml`](docs/domain-model.puml) (PlantUML). To regenerate the image, paste it into https://www.plantuml.com/plantuml/uml/ and download the PNG.
 
 ## API
@@ -53,10 +55,20 @@ Each resource (`/patients`, `/doctors`, `/offices`) exposes the same set of endp
 
 | Method | Path | Description | Possible errors |
 |---|---|---|---|
-| `GET` | `/{resource}?{filter}=` | list, optionally filtered (`pesel` / `pwz` / `number`) | |
-| `GET` | `/{resource}/{id}` | details (for a patient: date of birth, age and gender derived from PESEL) | 404 |
-| `POST` | `/{resource}` | create a record | 400 (PESEL/PWZ validation), 409 (duplicate) |
+| `GET` | `/{resource}?{filter}=` | list, optionally filtered (`pesel` / `pwz` / `number`); returns the short form of each record (see below) | |
+| `GET` | `/{resource}/{id}` | details: the full form of the record (see below) | 404 |
+| `POST` | `/{resource}` | create a record; returns the short form | 400 (PESEL/PWZ validation, missing field, unknown specialization), 409 (duplicate) |
 | `DELETE` | `/{resource}/{id}` | delete a record | 404 |
+
+The list and the details return different data (DTOs), exactly as described in Swagger UI:
+
+| Resource | List / create (`…Response`) | Details (`…DetailsResponse`) |
+|---|---|---|
+| Patient | `id`, `firstName`, `lastName`, `pesel` | the same + `birthDate`, `age`, `gender` (derived from PESEL) |
+| Doctor | `id`, `firstName`, `lastName`, `specialization` (no PWZ) | the same + `pwz` |
+| Office | `id`, `number` | `id`, `number` |
+
+`specialization` is sent and returned as an enum value, e.g. `"SURGEON"`. The panel shows it in a readable form ("Surgeon").
 
 ## Use cases
 
@@ -80,7 +92,7 @@ Only the patient with the given PESEL is shown.
 
 <img src="docs/screenshots/03-patients-list-filter-result.png" alt="Patients: filtered list" width="50%">
 
-**Doctors.** Click the **Doctors** tab. The table shows all doctors returned by `GET /doctors`. The list can be filtered by PWZ number in the same way (`GET /doctors?pwz=`).
+**Doctors.** Click the **Doctors** tab. The table shows all doctors returned by `GET /doctors`: ID, name and specialization. The list response does not contain the PWZ number (it is shown in the details). The list can still be filtered by PWZ number in the same way (`GET /doctors?pwz=`).
 
 <img src="docs/screenshots/11-doctors-list.png" alt="Doctors: list" width="50%">
 
@@ -100,7 +112,7 @@ The details panel shows the data from `GET /patients/{id}`. Date of birth, age a
 
 <img src="docs/screenshots/07-patients-details.png" alt="Patients: details" width="50%">
 
-**Doctors.** The same for `GET /doctors/{id}`: name, PWZ number and specialization.
+**Doctors.** The same for `GET /doctors/{id}`. The details contain the PWZ number, which the list does not show, and the specialization.
 
 <img src="docs/screenshots/14-doctors-details-click.png" alt="Doctors: open details" width="50%">
 
@@ -130,7 +142,7 @@ The backend answers `201 Created`. A green notification confirms the operation, 
 
 <img src="docs/screenshots/05-patients-add-result.png" alt="Patients: patient added" width="50%">
 
-**Doctors.** Click **Add doctor**, fill in the form (the PWZ number must be valid) and click **Save**. The form sends `POST /doctors`.
+**Doctors.** Click **Add doctor**, fill in the form and click **Save**. The PWZ number must be valid. The specialization is chosen from a drop-down list with the values of the backend's `Specialization` enum, so only an accepted value can be sent. The form sends `POST /doctors` with e.g. `"specialization": "CARDIOLOGIST"`.
 
 <img src="docs/screenshots/12-doctors-add-form.png" alt="Doctors: add form" width="50%">
 
@@ -200,7 +212,7 @@ The built frontend is copied to `classpath:/static`, so Spring serves it itself.
 What the panel offers:
 - **tabs** Patients / Doctors / Offices; every action shows which endpoint it calls,
 - a **table** with a filter (`GET`) and **details** after clicking a row (`GET /{id}`),
-- an **add form** (`POST`) with a "Fill with sample data" button (generates a valid PESEL or PWZ),
+- an **add form** (`POST`) with a "Fill with sample data" button (generates a valid PESEL or PWZ and picks a specialization); enum fields (doctor's specialization) are drop-down lists,
 - **deletion** with confirmation (`DELETE`) and operations on any ID (e.g. to show a 404),
 - **toasts**: green on success, red on error (HTTP status and the backend's message),
 - a **request log**: history of all calls with request and response bodies.

@@ -1,7 +1,7 @@
 import type { LucideIcon } from "lucide-react"
 import { DoorOpen, Stethoscope, Users } from "lucide-react"
 import { plural } from "@/lib/utils"
-import { samplePatient, sampleDoctor, sampleOffice } from "@/lib/generators"
+import { samplePatient, sampleDoctor, sampleOffice, SPECIALIZATIONS } from "@/lib/generators"
 
 export type Row = { id: number } & Record<string, unknown>
 
@@ -11,6 +11,10 @@ export interface FieldDef {
   placeholder?: string
   hint?: string
   mono?: boolean
+  /** Renders the form field as a drop-down with these values (e.g. a backend enum). */
+  options?: readonly string[]
+  /** Formats the value in the table and in the drop-down. */
+  format?: (value: unknown) => string
 }
 
 export interface DetailDef {
@@ -46,6 +50,9 @@ export interface ResourceDef {
 
 const GENDER: Record<string, string> = { MALE: "Male", FEMALE: "Female" }
 
+/** GENERAL_PRACTITIONER → "General practitioner" */
+export const formatEnum = (v: unknown) => (v ? String(v).charAt(0) + String(v).slice(1).toLowerCase().replaceAll("_", " ") : "-")
+
 export const RESOURCES: ResourceDef[] = [
   {
     key: "patients",
@@ -54,6 +61,7 @@ export const RESOURCES: ResourceDef[] = [
     description: "Registry of clinic patients. Date of birth, age and gender are derived from the PESEL number.",
     singular: "patient",
     icon: Users,
+    // GET /patients returns PatientResponse: id, firstName, lastName, pesel
     columns: [
       { key: "id", label: "ID", mono: true },
       { key: "firstName", label: "First name" },
@@ -66,6 +74,7 @@ export const RESOURCES: ResourceDef[] = [
       { key: "pesel", label: "PESEL", placeholder: "54102715353", hint: "11 digits with a valid checksum (@PESEL validation)", mono: true },
     ],
     filter: { param: "pesel", label: "PESEL", placeholder: "Search by PESEL…" },
+    // GET /patients/{id} returns PatientDetailsResponse: the fields above + birthDate, age, gender
     details: [
       { key: "id", label: "ID", mono: true },
       { key: "firstName", label: "First name" },
@@ -86,29 +95,30 @@ export const RESOURCES: ResourceDef[] = [
     key: "doctors",
     path: "/doctors",
     title: "Doctors",
-    description: "Doctors employed at the clinic, identified by their medical license number (PWZ).",
+    description: "Doctors employed at the clinic, identified by their medical license number (PWZ). The PWZ number is shown in the details.",
     singular: "doctor",
     icon: Stethoscope,
+    // GET /doctors returns DoctorResponse: id, firstName, lastName, specialization (no PWZ)
     columns: [
       { key: "id", label: "ID", mono: true },
       { key: "firstName", label: "First name" },
       { key: "lastName", label: "Last name" },
-      { key: "pwz", label: "PWZ", mono: true },
-      { key: "specialization", label: "Specialization" },
+      { key: "specialization", label: "Specialization", format: formatEnum },
     ],
     formFields: [
       { key: "firstName", label: "First name", placeholder: "Anna" },
       { key: "lastName", label: "Last name", placeholder: "Nowak" },
       { key: "pwz", label: "PWZ number", placeholder: "5425740", hint: "7 digits, the first one is a check digit (@PWZ validation)", mono: true },
-      { key: "specialization", label: "Specialization", placeholder: "Cardiology" },
+      { key: "specialization", label: "Specialization", placeholder: "Select a specialization…", options: SPECIALIZATIONS, format: formatEnum },
     ],
     filter: { param: "pwz", label: "PWZ", placeholder: "Search by PWZ number…" },
+    // GET /doctors/{id} returns DoctorDetailsResponse: id, firstName, lastName, pwz, specialization
     details: [
       { key: "id", label: "ID", mono: true },
       { key: "firstName", label: "First name" },
       { key: "lastName", label: "Last name" },
       { key: "pwz", label: "PWZ number", mono: true },
-      { key: "specialization", label: "Specialization" },
+      { key: "specialization", label: "Specialization", format: formatEnum },
     ],
     displayName: (r) => `${r.firstName} ${r.lastName}`,
     sample: sampleDoctor,

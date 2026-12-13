@@ -223,7 +223,7 @@ export function ResourcePage({ def }: { def: ResourceDef }) {
                 >
                   {def.columns.map((c) => (
                     <TableCell key={c.key} className={cn("px-4", c.mono && "font-mono", c.key === "id" && "text-muted-foreground")}>
-                      {String(row[c.key] ?? "-")}
+                      {c.format ? c.format(row[c.key]) : String(row[c.key] ?? "-")}
                     </TableCell>
                   ))}
                   <TableCell className="px-4 text-right">

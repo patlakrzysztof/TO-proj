@@ -6,7 +6,26 @@ const pick = <T,>(arr: readonly T[]) => arr[rnd(0, arr.length - 1)]
 const MALE_FIRST = ["Jan", "Piotr", "Tomasz", "Michał", "Krzysztof", "Paweł", "Adam", "Marek", "Kacper", "Wojciech"]
 const FEMALE_FIRST = ["Anna", "Maria", "Katarzyna", "Julia", "Zofia", "Magdalena", "Agnieszka", "Natalia", "Ewa", "Ola"]
 const LAST = ["Nowak", "Wójcik", "Kamiński", "Lewandowski", "Zieliński", "Szymański", "Dąbrowski", "Mazur", "Krawczyk", "Kaczmarek"]
-const SPECIALIZATIONS = ["Cardiology", "Pediatrics", "Dermatology", "Neurology", "Orthopedics", "Ophthalmology", "Laryngology", "Internal medicine"]
+/** Values of the backend enum pl.edu.agh.to.clinic.doctor.Specialization (POST /doctors accepts only these). */
+export const SPECIALIZATIONS = [
+  "CARDIOLOGIST",
+  "DERMATOLOGIST",
+  "ENDOCRINOLOGIST",
+  "GASTROENTEROLOGIST",
+  "GENERAL_PRACTITIONER",
+  "GYNECOLOGIST",
+  "NEUROLOGIST",
+  "ONCOLOGIST",
+  "OPHTHALMOLOGIST",
+  "ORTHOPEDIST",
+  "OTOLARYNGOLOGIST",
+  "PEDIATRICIAN",
+  "PSYCHIATRIST",
+  "PULMONOLOGIST",
+  "RADIOLOGIST",
+  "SURGEON",
+  "UROLOGIST",
+] as const
 
 function feminize(last: string) {
   return last.endsWith("ski") || last.endsWith("cki") ? last.slice(0, -1) + "a" : last
