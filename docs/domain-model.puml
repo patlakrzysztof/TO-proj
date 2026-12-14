@@ -32,8 +32,30 @@ class Doctor <<Entity>> {
   - firstName : String {required}
   - lastName : String {required}
   - pwz : String {unique, valid PWZ}
-  - specialization : String {required}
+  - specialization : Specialization {required}
 }
+
+enum Specialization <<Enumeration>> {
+  CARDIOLOGIST
+  DERMATOLOGIST
+  ENDOCRINOLOGIST
+  GASTROENTEROLOGIST
+  GENERAL_PRACTITIONER
+  GYNECOLOGIST
+  NEUROLOGIST
+  ONCOLOGIST
+  OPHTHALMOLOGIST
+  ORTHOPEDIST
+  OTOLARYNGOLOGIST
+  PEDIATRICIAN
+  PSYCHIATRIST
+  PULMONOLOGIST
+  RADIOLOGIST
+  SURGEON
+  UROLOGIST
+}
+
+Doctor --> "1" Specialization : specialization
 
 class Office <<Entity>> {
   - id : int {id}
@@ -53,7 +75,8 @@ note bottom of Doctor
   * PWZ: 7 digits, the first one is a check digit
     equal to sum of d[i] * i mod 11, never 0
   * no two doctors with the same PWZ
-  * a doctor must have a specialization
+  * a doctor must have exactly one specialization
+    from the Specialization enumeration
   * all fields are required
 end note
 

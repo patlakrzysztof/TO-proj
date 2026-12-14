@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 import pl.edu.agh.to.clinic.office.dtos.CreateOfficeRequest;
 import pl.edu.agh.to.clinic.office.dtos.OfficeDetailsResponse;
+import pl.edu.agh.to.clinic.office.dtos.OfficeResponse;
 
 import java.util.List;
 import java.util.Optional;
@@ -18,12 +19,12 @@ public class OfficeService {
         this.officeRepository = officeRepository;
     }
 
-    public List<Office> getOffices() {
-        return officeRepository.findAll();
+    public List<OfficeResponse> getOffices() {
+        return officeRepository.findAll().stream().map(OfficeResponse::from).toList();
     }
 
-    public Optional<Office> getOfficesByNumber(String number) {
-        return officeRepository.findByNumber(number);
+    public Optional<OfficeResponse> getOfficesByNumber(String number) {
+        return officeRepository.findByNumber(number).map(OfficeResponse::from);
     }
 
     public Optional<OfficeDetailsResponse> getOfficeDetails(int id) {
@@ -38,11 +39,11 @@ public class OfficeService {
     }
 
     @Transactional
-    public Office createOffice(CreateOfficeRequest req) {
+    public OfficeResponse createOffice(CreateOfficeRequest req) {
         if(officeRepository.existsByNumber(req.number()))
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Office with this number already exists");
 
         Office office = new Office(req.number());
-        return officeRepository.save(office);
+        return OfficeResponse.from(officeRepository.save(office));
     }
 }

@@ -15,8 +15,8 @@ public class DoctorConfigurator {
     @PostConstruct
     private void initDoctors() {
         if(doctorRepository.count() == 0) {
-            Doctor doc1 = new Doctor("Mietek", "Partyczny", "5425740", "Surgeon");
-            Doctor doc2 = new Doctor("Patryk", "Pochwalony", "5630144", "Psychiatrist");
+            Doctor doc1 = new Doctor("Mietek", "Partyczny", "5425740", Specialization.SURGEON);
+            Doctor doc2 = new Doctor("Patryk", "Pochwalony", "5630144", Specialization.PSYCHIATRIST);
 
             doctorRepository.save(doc1);
             doctorRepository.save(doc2);

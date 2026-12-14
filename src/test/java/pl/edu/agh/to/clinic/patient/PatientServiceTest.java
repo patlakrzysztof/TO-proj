@@ -8,6 +8,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 import pl.edu.agh.to.clinic.patient.dtos.CreatePatientRequest;
+import pl.edu.agh.to.clinic.patient.dtos.PatientResponse;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -29,10 +30,10 @@ class PatientServiceTest {
         when(patientRepository.existsByPesel("90010100181")).thenReturn(false);
         when(patientRepository.save(any(Patient.class))).thenAnswer(inv -> inv.getArgument(0));
 
-        Patient created = patientService.createPatient(req);
+        PatientResponse created = patientService.createPatient(req);
 
-        assertThat(created.getFirstName()).isEqualTo("Jan");
-        assertThat(created.getPesel()).isEqualTo("90010100181");
+        assertThat(created.firstName()).isEqualTo("Jan");
+        assertThat(created.pesel()).isEqualTo("90010100181");
         verify(patientRepository).save(any(Patient.class));
     }
 

@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 import pl.edu.agh.to.clinic.patient.dtos.CreatePatientRequest;
 import pl.edu.agh.to.clinic.patient.dtos.PatientDetailsResponse;
+import pl.edu.agh.to.clinic.patient.dtos.PatientResponse;
 
 import java.util.List;
 import java.util.Optional;
@@ -18,12 +19,12 @@ public class PatientService {
         this.patientRepository = patientRepository;
     }
 
-    public List<Patient> getPatients() {
-        return patientRepository.findAll();
+    public List<PatientResponse> getPatients() {
+        return patientRepository.findAll().stream().map(PatientResponse::from).toList();
     }
 
-    public Optional<Patient> getPatientByPesel(String pesel) {
-        return patientRepository.findByPesel(pesel);
+    public Optional<PatientResponse> getPatientByPesel(String pesel) {
+        return patientRepository.findByPesel(pesel).map(PatientResponse::from);
     }
 
     public Optional<PatientDetailsResponse> getPatientDetails(int id) {
@@ -38,11 +39,12 @@ public class PatientService {
     }
 
     @Transactional
-    public Patient createPatient(CreatePatientRequest req) {
+    public PatientResponse createPatient(CreatePatientRequest req) {
         if(patientRepository.existsByPesel(req.pesel()))
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Patient with this pesel already exists");
 
         Patient patient = new Patient(req.firstName(), req.lastName(), req.pesel());
-        return patientRepository.save(patient);
+
+        return PatientResponse.from(patientRepository.save(patient));
     }
 }

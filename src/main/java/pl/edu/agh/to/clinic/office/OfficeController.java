@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import pl.edu.agh.to.clinic.office.dtos.CreateOfficeRequest;
 import pl.edu.agh.to.clinic.office.dtos.OfficeDetailsResponse;
+import pl.edu.agh.to.clinic.office.dtos.OfficeResponse;
 
 import java.util.List;
 
@@ -31,7 +32,7 @@ public class OfficeController {
             description = "Retrieves all offices, or filters by its number if the query parameter is provided."
     )
     @ApiResponse(responseCode = "200", description ="Successfully retrieved the list of offices")
-    public List<Office> getOffices(
+    public List<OfficeResponse> getOffices(
             @Parameter(description = "Optional office number to filter offices", example = "0-1")
             @RequestParam(required=false) String number) {
         if(number != null)
@@ -71,7 +72,7 @@ public class OfficeController {
             @ApiResponse(responseCode = "400", description = "Invalid request payload or invalid office number", content = @Content),
             @ApiResponse(responseCode = "409", description = "Office with this number already exists", content = @Content)
     })
-    public Office createOffice(@Valid @RequestBody CreateOfficeRequest req) {
+    public OfficeResponse createOffice(@Valid @RequestBody CreateOfficeRequest req) {
         return officeService.createOffice(req);
     }
 

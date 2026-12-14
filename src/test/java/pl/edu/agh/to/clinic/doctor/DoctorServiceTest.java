@@ -8,10 +8,11 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 import pl.edu.agh.to.clinic.doctor.dtos.CreateDoctorRequest;
-
+import pl.edu.agh.to.clinic.doctor.dtos.DoctorResponse;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -25,23 +26,27 @@ class DoctorServiceTest {
 
     @Test
     void shouldCreateDoctorWhenPwzDoesNotExist() {
-        CreateDoctorRequest req = new CreateDoctorRequest("Arkadiusz", "Bupop", "4301371", "Surgeon");
+        CreateDoctorRequest req = new CreateDoctorRequest("Arkadiusz", "Bupop", "4301371", Specialization.SURGEON);
         when(doctorRepository.existsByPwz("4301371")).thenReturn(false);
         // zwracamy ten sam obiekt ktory serwis przekazal do zapisu w repozytorium
         when(doctorRepository.save(any(Doctor.class))).thenAnswer(inv -> inv.getArgument(0));
 
-        Doctor created = doctorService.createDoctor(req);
+        DoctorResponse created = doctorService.createDoctor(req);
 
-        assertThat(created.getFirstName()).isEqualTo("Arkadiusz");
-        assertThat(created.getLastName()).isEqualTo("Bupop");
-        assertThat(created.getPwz()).isEqualTo("4301371");
-        assertThat(created.getSpecialization()).isEqualTo("Surgeon");
-        verify(doctorRepository).save(any(Doctor.class));
+        assertThat(created.firstName()).isEqualTo("Arkadiusz");
+        assertThat(created.lastName()).isEqualTo("Bupop");
+        assertThat(created.specialization()).isEqualTo(Specialization.SURGEON);
+        verify(doctorRepository).save(argThat(doctor ->
+                doctor.getFirstName().equals("Arkadiusz") &&
+                        doctor.getLastName().equals("Bupop") &&
+                        doctor.getPwz().equals("4301371") &&
+                        doctor.getSpecialization() == Specialization.SURGEON
+        ));
     }
 
     @Test
     void shouldThrowConflictWhenPwzAlreadyExists() {
-        CreateDoctorRequest req = new CreateDoctorRequest("Arkadiusz", "Bupop", "4301371", "Surgeon");
+        CreateDoctorRequest req = new CreateDoctorRequest("Arkadiusz", "Bupop", "4301371", Specialization.SURGEON);
         when(doctorRepository.existsByPwz("4301371")).thenReturn(true);
 
         // 409 CONFLICT

@@ -12,6 +12,8 @@ import { notifyError, notifySuccess } from "@/lib/notify"
 import type { ResourceDef, Row } from "@/lib/resources"
 import { capitalize, cn } from "@/lib/utils"
 
+const required = (v: string) => v.trim().length > 0 || "This field is required"
+
 interface Props {
   def: ResourceDef
   open: boolean
@@ -60,14 +62,37 @@ export function CreateDialog({ def, open, onOpenChange, onCreated }: Props) {
               return (
                 <div key={f.key} className="grid gap-1.5">
                   <Label htmlFor={`${def.key}-${f.key}`}>{f.label}</Label>
-                  <Input
-                    id={`${def.key}-${f.key}`}
-                    placeholder={f.placeholder}
-                    autoComplete="off"
-                    aria-invalid={!!error}
-                    className={cn(f.mono && "font-mono")}
-                    {...register(f.key, { validate: (v) => v.trim().length > 0 || "This field is required" })}
-                  />
+                  {f.options ? (
+                    <select
+                      id={`${def.key}-${f.key}`}
+                      aria-invalid={!!error}
+                      className={cn(
+                        "h-9 w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none md:text-sm",
+                        "focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
+                        "aria-invalid:border-destructive aria-invalid:ring-destructive/20",
+                        f.mono && "font-mono",
+                      )}
+                      {...register(f.key, { validate: required })}
+                    >
+                      <option value="" disabled>
+                        {f.placeholder ?? "Select…"}
+                      </option>
+                      {f.options.map((o) => (
+                        <option key={o} value={o}>
+                          {f.format ? f.format(o) : o}
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <Input
+                      id={`${def.key}-${f.key}`}
+                      placeholder={f.placeholder}
+                      autoComplete="off"
+                      aria-invalid={!!error}
+                      className={cn(f.mono && "font-mono")}
+                      {...register(f.key, { validate: required })}
+                    />
+                  )}
                   {error ? (
                     <p className="text-xs text-destructive">{String(error.message)}</p>
                   ) : f.hint ? (

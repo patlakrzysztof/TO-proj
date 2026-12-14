@@ -8,6 +8,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import pl.edu.agh.to.clinic.office.dtos.CreateOfficeRequest;
 import pl.edu.agh.to.clinic.office.dtos.OfficeDetailsResponse;
+import pl.edu.agh.to.clinic.office.dtos.OfficeResponse;
 
 import java.util.List;
 import java.util.Optional;
@@ -28,12 +29,13 @@ class OfficeControllerTest {
 
     @Test
     void shouldReturnAllOfficesWhenNumberIsNotProvided() throws Exception {
-        Office office = new Office("0-1");
-        when(officeService.getOffices()).thenReturn(List.of(office));
+        OfficeResponse officeResponse = new OfficeResponse(1, "0-1");
+        when(officeService.getOffices()).thenReturn(List.of(officeResponse));
 
         mockMvc.perform(get("/offices"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.size()").value(1))
+                .andExpect(jsonPath("$[0].id").value(1))
                 .andExpect(jsonPath("$[0].number").value("0-1"));
 
         // trzeba sie upewnic ze kontroler wszed do galezi else (bez filtrowania po numerze)
@@ -43,12 +45,13 @@ class OfficeControllerTest {
 
     @Test
     void shouldReturnFilteredOfficeWhenNumberIsProvided() throws Exception {
-        Office office = new Office("0-1");
-        when(officeService.getOfficesByNumber("0-1")).thenReturn(Optional.of(office));
+        OfficeResponse officeResponse = new OfficeResponse(1, "0-1");
+        when(officeService.getOfficesByNumber("0-1")).thenReturn(Optional.of(officeResponse));
 
         mockMvc.perform(get("/offices").param("number", "0-1"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.size()").value(1))
+                .andExpect(jsonPath("$[0].id").value(1))
                 .andExpect(jsonPath("$[0].number").value("0-1"));
 
         // Kontroler powinien zamienić Optional na listę jednoelementową i nie pobierać wszystkich gabinetów
@@ -88,8 +91,8 @@ class OfficeControllerTest {
 
     @Test
     void shouldCreateOfficeAndReturn201WhenRequestIsValid() throws Exception {
-        Office saved = new Office("0-1");
-        when(officeService.createOffice(any(CreateOfficeRequest.class))).thenReturn(saved);
+        OfficeResponse officeResponse = new OfficeResponse(1, "0-1");
+        when(officeService.createOffice(any(CreateOfficeRequest.class))).thenReturn(officeResponse);
 
         String validJson = """
                 {

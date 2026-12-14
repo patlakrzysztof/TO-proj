@@ -8,6 +8,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import pl.edu.agh.to.clinic.doctor.dtos.CreateDoctorRequest;
 import pl.edu.agh.to.clinic.doctor.dtos.DoctorDetailsResponse;
+import pl.edu.agh.to.clinic.doctor.dtos.DoctorResponse;
 
 import java.util.List;
 import java.util.Optional;
@@ -16,6 +17,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static pl.edu.agh.to.clinic.doctor.Specialization.SURGEON;
 
 @WebMvcTest(DoctorController.class)
 class DoctorControllerTest {
@@ -28,15 +30,16 @@ class DoctorControllerTest {
 
     @Test
     void shouldReturnAllDoctorsWhenPwzIsNotProvided() throws Exception {
-        Doctor doctor = new Doctor("Arkadiusz", "Bupop", "4301371", "Surgeon");
-        when(doctorService.getDoctors()).thenReturn(List.of(doctor));
+        DoctorResponse doctorResponse = new DoctorResponse(1, "Arkadiusz", "Bupop", SURGEON);
+        when(doctorService.getDoctors()).thenReturn(List.of(doctorResponse));
 
         mockMvc.perform(get("/doctors"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.size()").value(1))
+                .andExpect(jsonPath("$[0].id").value(1))
                 .andExpect(jsonPath("$[0].firstName").value("Arkadiusz"))
                 .andExpect(jsonPath("$[0].lastName").value("Bupop"))
-                .andExpect(jsonPath("$[0].pwz").value("4301371"));
+                .andExpect(jsonPath("$[0].specialization").value("SURGEON"));
 
         // kontroler powinien wejść do gałęzi else bez filtrowania po PWZ
         verify(doctorService).getDoctors();
@@ -45,15 +48,17 @@ class DoctorControllerTest {
 
     @Test
     void shouldReturnFilteredDoctorWhenPwzIsProvided() throws Exception {
-        Doctor doctor = new Doctor("Arkadiusz", "Bupop", "4301371", "Surgeon");
-        when(doctorService.getDoctorByPwz("4301371")).thenReturn(Optional.of(doctor));
+        DoctorResponse doctorResponse = new DoctorResponse(1, "Arkadiusz", "Bupop", SURGEON);
+        when(doctorService.getDoctorByPwz("4301371")).thenReturn(Optional.of(doctorResponse));
 
         mockMvc.perform(get("/doctors").param("pwz", "4301371"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.size()").value(1))
-                .andExpect(jsonPath("$[0].pwz").value("4301371"));
+                .andExpect(jsonPath("$[0].id").value(1))
+                .andExpect(jsonPath("$[0].firstName").value("Arkadiusz"))
+                .andExpect(jsonPath("$[0].lastName").value("Bupop"))
+                .andExpect(jsonPath("$[0].specialization").value("SURGEON"));
 
-        // kontroler mapuje Optional<Doctor> na jednoelementową listę i nie pobiera wszystkich lekarzy
         verify(doctorService).getDoctorByPwz("4301371");
         verify(doctorService, never()).getDoctors();
     }
@@ -70,7 +75,7 @@ class DoctorControllerTest {
 
     @Test
     void shouldReturn200WhenDoctorDetailsAreFound() throws Exception {
-        DoctorDetailsResponse details = new DoctorDetailsResponse(1, "Arkadiusz", "Bupop", "4301371", "Surgeon");
+        DoctorDetailsResponse details = new DoctorDetailsResponse(1, "Arkadiusz", "Bupop", "4301371", SURGEON);
         when(doctorService.getDoctorDetails(1)).thenReturn(Optional.of(details));
 
         mockMvc.perform(get("/doctors/1"))
@@ -79,7 +84,7 @@ class DoctorControllerTest {
                 .andExpect(jsonPath("$.firstName").value("Arkadiusz"))
                 .andExpect(jsonPath("$.lastName").value("Bupop"))
                 .andExpect(jsonPath("$.pwz").value("4301371"))
-                .andExpect(jsonPath("$.specialization").value("Surgeon"));
+                .andExpect(jsonPath("$.specialization").value("SURGEON"));
     }
 
     @Test
@@ -93,15 +98,15 @@ class DoctorControllerTest {
 
     @Test
     void shouldCreateDoctorAndReturn201WhenRequestIsValid() throws Exception {
-        Doctor saved = new Doctor("Arkadiusz", "Bupop", "4301371", "Surgeon");
-        when(doctorService.createDoctor(any(CreateDoctorRequest.class))).thenReturn(saved);
+        DoctorResponse doctorResponse = new DoctorResponse(1, "Arkadiusz", "Bupop", Specialization.SURGEON);
+        when(doctorService.createDoctor(any(CreateDoctorRequest.class))).thenReturn(doctorResponse);
 
         String validJson = """
                 {
                     "firstName": "Arkadiusz",
                     "lastName": "Bupop",
                     "pwz": "4301371",
-                    "specialization": "Surgeon"
+                    "specialization": "SURGEON"
                 }
                 """;
 
@@ -109,9 +114,10 @@ class DoctorControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(validJson))
                 .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").value(1))
                 .andExpect(jsonPath("$.firstName").value("Arkadiusz"))
-                .andExpect(jsonPath("$.pwz").value("4301371"))
-                .andExpect(jsonPath("$.specialization").value("Surgeon"));
+                .andExpect(jsonPath("$.lastName").value("Bupop"))
+                .andExpect(jsonPath("$.specialization").value("SURGEON"));
     }
 
     @Test
