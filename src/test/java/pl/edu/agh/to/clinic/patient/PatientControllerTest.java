@@ -8,6 +8,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import pl.edu.agh.to.clinic.patient.dtos.CreatePatientRequest;
 import pl.edu.agh.to.clinic.patient.dtos.PatientDetailsResponse;
+import pl.edu.agh.to.clinic.patient.dtos.PatientResponse;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -30,7 +31,8 @@ class PatientControllerTest {
     @Test
     void shouldReturnAllPatientsWhenPeselIsNotGiven() throws Exception {
         Patient p1 = new Patient("Jan", "Kowalski", "90010100181");
-        when(patientService.getPatients()).thenReturn(List.of(p1));
+        PatientResponse patientResponse = PatientResponse.from(p1);
+        when(patientService.getPatients()).thenReturn(List.of(patientResponse));
 
         // po listof:
 //        [
@@ -80,7 +82,8 @@ class PatientControllerTest {
     @Test
     void shouldCreatePatientAndReturn201WhenRequestIsValid() throws Exception {
         Patient saved = new Patient("Arkadiusz", "Bubop", "03310345610");
-        when(patientService.createPatient(any(CreatePatientRequest.class))).thenReturn(saved);
+        PatientResponse patientResponse = PatientResponse.from(saved);
+        when(patientService.createPatient(any(CreatePatientRequest.class))).thenReturn(patientResponse);
 
         String validJson = """
                 {
