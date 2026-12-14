@@ -16,7 +16,7 @@ public class DoctorRepositoryTest {
 
     @Test
     void shouldFindDoctorByPwz() {
-        Doctor doctor = new Doctor("Arkadiusz", "Bupop", "4301371", "Cardiologist");
+        Doctor doctor = new Doctor("Arkadiusz", "Bupop", "4301371", Specialization.CARDIOLOGIST);
         doctorRepository.save(doctor);
 
         Optional<Doctor> found = doctorRepository.findByPwz("4301371");
@@ -34,7 +34,7 @@ public class DoctorRepositoryTest {
 
     @Test
     void shouldCheckIfDoctorExistsByPwz() {
-        Doctor doctor = new Doctor("Anna", "Nowak", "5425740", "Pediatrist");
+        Doctor doctor = new Doctor("Anna", "Nowak", "5425740", Specialization.PEDIATRICIAN);
         doctorRepository.save(doctor);
 
         assertThat(doctorRepository.existsByPwz("5425740")).isTrue();
