@@ -8,6 +8,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 import pl.edu.agh.to.clinic.office.dtos.CreateOfficeRequest;
+import pl.edu.agh.to.clinic.office.dtos.OfficeResponse;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -30,9 +31,9 @@ class OfficeServiceTest {
         // zwracamy ten sam obiekt ktory serwis przekazal do zapisu
         when(officeRepository.save(any(Office.class))).thenAnswer(inv -> inv.getArgument(0));
 
-        Office created = officeService.createOffice(req);
+        OfficeResponse created = officeService.createOffice(req);
 
-        assertThat(created.getNumber()).isEqualTo("0-1");
+        assertThat(created.number()).isEqualTo("0-1");
         verify(officeRepository).save(any(Office.class));
     }
 
