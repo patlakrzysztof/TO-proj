@@ -2,12 +2,18 @@ package pl.edu.agh.to.clinic.doctor;
 
 import jakarta.persistence.*;
 import pl.edu.agh.to.clinic.doctor.pwzvalid.PWZ;
+import pl.edu.agh.to.clinic.shift.Shift;
+
+import java.util.List;
 
 @Entity
 public class Doctor {
     @Id
     @GeneratedValue
     private int id;
+
+    @OneToMany(mappedBy = "doctor")
+    private List<Shift> shifts;
 
     @Column(nullable = false)
     private String firstName;
