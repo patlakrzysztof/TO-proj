@@ -79,7 +79,7 @@ public class OfficeController {
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(
-            summary = "Delete a office",
+            summary = "Delete an office",
             description = "Deletes an existing office by their ID."
     )
     @ApiResponses({
