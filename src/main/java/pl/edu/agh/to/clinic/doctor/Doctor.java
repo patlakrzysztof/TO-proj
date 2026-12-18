@@ -38,7 +38,6 @@ public class Doctor {
 
     public Doctor() {}
 
-
     public int getId() {
         return id;
     }
@@ -51,4 +50,5 @@ public class Doctor {
     }
     public String getPwz() {return pwz;}
     public Specialization getSpecialization() {return specialization;}
+    public List<Shift> getShifts() {return shifts;}
 }

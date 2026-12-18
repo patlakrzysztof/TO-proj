@@ -30,4 +30,5 @@ public class Office {
     public String getNumber() {
         return number;
     }
+    public List<Shift> getShifts() {return shifts;}
 }
