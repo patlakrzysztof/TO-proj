@@ -3,12 +3,14 @@ package pl.edu.agh.to.clinic.shift;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
+import pl.edu.agh.to.clinic.doctor.Doctor;
 import pl.edu.agh.to.clinic.doctor.DoctorRepository;
+import pl.edu.agh.to.clinic.office.Office;
 import pl.edu.agh.to.clinic.office.OfficeRepository;
 import pl.edu.agh.to.clinic.shift.dtos.CreateShiftRequest;
 import pl.edu.agh.to.clinic.shift.dtos.ShiftDetailsResponse;
 
-import java.time.LocalTime;
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -30,19 +32,39 @@ public class ShiftService {
         return shiftRepository.findById(id).map(ShiftDetailsResponse::from);
     }
 
-    public void createShift(CreateShiftRequest req){
-        if(doctorRepository.existsById(req.doctorId()))
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Doctor not found");
-        if(officeRepository.existsById(req.officeId()))
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Office not found");
+    private boolean hasOverlap(List<Shift> existingShifts, CreateShiftRequest req) {
+        return existingShifts.stream().anyMatch(shift -> shift.getStartTime().isBefore(req.endTime())
+                && req.startTime().isBefore(shift.getEndTime()));
+    }
 
-        if(req.startTime().isAfter(req.endTime())){
+    public ShiftDetailsResponse createShift(CreateShiftRequest req){
+        // if(req.startTime().isAfter(req.endTime())){ to by przepuscilo dyzur ktory trwa sekunde, np taki 11:00-11:00
+        if(!req.startTime().isBefore(req.endTime())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Shift start time must be before end time");
         }
 
+        Doctor doctor = doctorRepository.findById(req.doctorId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Doctor not found"));
+        Office office = officeRepository.findById(req.officeId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Office not found"));
+
+        if (hasOverlap(shiftRepository.findAllByDoctorIdAndDate(req.doctorId(), req.date()), req)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Doctor already has a shift at this time");
+        }
+        if (hasOverlap(shiftRepository.findAllByOfficeIdAndDate(req.officeId(), req.date()), req)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "There is a shift in this office at this time");
+        }
+
+        Shift shift = new Shift(doctor, office, req.date(), req.startTime(), req.endTime());
+
+        return ShiftDetailsResponse.from(shiftRepository.save(shift));
     }
 
     public void deleteShift(int id){
+        if(!shiftRepository.existsById(id)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Shift not found");
+        }
+        shiftRepository.deleteById(id);
     }
 
 }
