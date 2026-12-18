@@ -1,10 +1,7 @@
 package pl.edu.agh.to.clinic.shift.dtos;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import pl.edu.agh.to.clinic.doctor.Doctor;
-import pl.edu.agh.to.clinic.office.Office;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
