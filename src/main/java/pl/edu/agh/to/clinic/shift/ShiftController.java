@@ -34,7 +34,7 @@ public class ShiftController {
             @Parameter(description = "Unique ID of the shift", example = "1")
             @PathVariable int id ) {
 
-        return shiftService.getShiftDetailed(id)
+        return shiftService.getShiftDetails(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Shift not found"));
     }
 
