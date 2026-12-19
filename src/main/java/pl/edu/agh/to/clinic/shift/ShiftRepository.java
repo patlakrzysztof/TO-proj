@@ -10,17 +10,6 @@ import java.util.List;
 
 @Repository
 public interface ShiftRepository extends JpaRepository<Shift, Integer> {
-    // bedzie trudniej robic testy gdy to zrobimy w ten sposob.
-    // sprawdzanie zrobi osobna funkcja w service
-    //UWAGA: USUNAC
-//    @Query("""
-//              """)
-//    boolean doctorHasOverlappingShift();
-//
-//    @Query("""
-//              """)
-//    boolean officeHasOverlappingShift();
-
     boolean existsByDoctorId(Integer doctorId);
 
     boolean existsByOfficeId(Integer officeId);

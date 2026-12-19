@@ -85,7 +85,8 @@ public class DoctorController {
     )
     @ApiResponses({
             @ApiResponse(responseCode = "204", description = "Doctor successfully deleted"),
-            @ApiResponse(responseCode = "404", description = "Doctor not found", content = @Content)
+            @ApiResponse(responseCode = "404", description = "Doctor not found", content = @Content),
+            @ApiResponse(responseCode = "409", description = "Doctor has assigned shifts and cannot be deleted", content = @Content)
     })
     public void deleteDoctor(
             @Parameter(description = "Unique ID of the doctor to delete", example = "1")

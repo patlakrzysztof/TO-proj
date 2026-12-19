@@ -84,7 +84,8 @@ public class OfficeController {
     )
     @ApiResponses({
             @ApiResponse(responseCode = "204", description = "Office successfully deleted"),
-            @ApiResponse(responseCode = "404", description = "Office not found", content = @Content)
+            @ApiResponse(responseCode = "404", description = "Office not found", content = @Content),
+            @ApiResponse(responseCode = "409", description = "Office has assigned shifts and cannot be deleted", content = @Content)
     })
     public void deleteOffice(
             @Parameter(description = "Unique ID of the office to delete", example = "1")

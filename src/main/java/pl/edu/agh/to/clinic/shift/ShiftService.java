@@ -38,7 +38,6 @@ public class ShiftService {
     }
 
     public ShiftDetailsResponse createShift(CreateShiftRequest req){
-        // if(req.startTime().isAfter(req.endTime())){ to by przepuscilo dyzur ktory trwa sekunde, np taki 11:00-11:00
         if(!req.startTime().isBefore(req.endTime())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Shift start time must be before end time");
         }
