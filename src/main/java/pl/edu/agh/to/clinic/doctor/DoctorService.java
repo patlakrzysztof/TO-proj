@@ -7,6 +7,7 @@ import org.springframework.web.server.ResponseStatusException;
 import pl.edu.agh.to.clinic.doctor.dtos.CreateDoctorRequest;
 import pl.edu.agh.to.clinic.doctor.dtos.DoctorDetailsResponse;
 import pl.edu.agh.to.clinic.doctor.dtos.DoctorResponse;
+import pl.edu.agh.to.clinic.shift.ShiftRepository;
 
 import java.util.List;
 import java.util.Optional;
@@ -14,9 +15,11 @@ import java.util.Optional;
 @Service
 public class DoctorService {
     private final DoctorRepository doctorRepository;
+    private final ShiftRepository shiftRepository;
 
-    public DoctorService(DoctorRepository doctorRepository) {
+    public DoctorService(DoctorRepository doctorRepository, ShiftRepository shiftRepository) {
         this.doctorRepository = doctorRepository;
+        this.shiftRepository = shiftRepository;
     }
 
     public List<DoctorResponse> getDoctors() {
@@ -34,6 +37,9 @@ public class DoctorService {
     public void deleteDoctor(int id) {
         if(!doctorRepository.existsById(id))
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Doctor not found");
+
+        if (shiftRepository.existsByDoctorId(id))
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Cannot delete doctor with assigned shifts");
 
         doctorRepository.deleteById(id);
     }

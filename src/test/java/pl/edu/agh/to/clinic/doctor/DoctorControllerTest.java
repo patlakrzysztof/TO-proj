@@ -75,7 +75,7 @@ class DoctorControllerTest {
 
     @Test
     void shouldReturn200WhenDoctorDetailsAreFound() throws Exception {
-        DoctorDetailsResponse details = new DoctorDetailsResponse(1, "Arkadiusz", "Bupop", "4301371", SURGEON);
+        DoctorDetailsResponse details = new DoctorDetailsResponse(1, "Arkadiusz", "Bupop", "4301371", SURGEON, List.of());
         when(doctorService.getDoctorDetails(1)).thenReturn(Optional.of(details));
 
         mockMvc.perform(get("/doctors/1"))

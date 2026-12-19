@@ -7,6 +7,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
+import pl.edu.agh.to.clinic.shift.ShiftRepository;
 import pl.edu.agh.to.clinic.doctor.dtos.CreateDoctorRequest;
 import pl.edu.agh.to.clinic.doctor.dtos.DoctorResponse;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -20,6 +21,9 @@ class DoctorServiceTest {
 
     @Mock
     private DoctorRepository doctorRepository;
+
+    @Mock
+    private ShiftRepository shiftRepository;
 
     @InjectMocks
     private DoctorService doctorService;

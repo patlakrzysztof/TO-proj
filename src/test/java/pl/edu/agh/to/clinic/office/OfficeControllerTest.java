@@ -71,7 +71,7 @@ class OfficeControllerTest {
 
     @Test
     void shouldReturn200WhenOfficeDetailsAreFound() throws Exception {
-        OfficeDetailsResponse details = new OfficeDetailsResponse(1, "0-1");
+        OfficeDetailsResponse details = new OfficeDetailsResponse(1, "0-1", List.of());
         when(officeService.getOfficeDetails(1)).thenReturn(Optional.of(details));
 
         mockMvc.perform(get("/offices/1"))
