@@ -30,6 +30,14 @@ public class ShiftService {
         this.officeRepository = officeRepository;
     }
 
+    public List<ShiftDetailsResponse> getShifts() {
+        return shiftRepository
+                .findAll()
+                .stream()
+                .map(ShiftDetailsResponse::from)
+                .toList();
+    }
+
     public Optional<ShiftDetailsResponse> getShiftDetails(int id) {
         return shiftRepository.findById(id).map(ShiftDetailsResponse::from);
     }
