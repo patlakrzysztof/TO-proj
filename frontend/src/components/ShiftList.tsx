@@ -20,10 +20,14 @@ import { doctorName, formatOffice, formatShiftTerm, formatShortDate, formatTime 
 import { notifyError, notifySuccess } from "@/lib/notify"
 import { cn } from "@/lib/utils"
 
-type Shift = { id: number; date: string; startTime: string; endTime: string; doctor: unknown; office: unknown }
+/**
+ * DoctorShiftResponse (has office, no doctor) or OfficeShiftResponse (has doctor, no office):
+ * the details endpoint does not repeat its own record in every shift.
+ */
+type Shift = { id: number; date: string; startTime: string; endTime: string; doctor?: unknown; office?: unknown }
 
 interface Props {
-  /** The shifts field of DoctorDetailsResponse / OfficeDetailsResponse (a list of ShiftDetailsResponse). */
+  /** The shifts field of DoctorDetailsResponse (DoctorShiftResponse[]) / OfficeDetailsResponse (OfficeShiftResponse[]). */
   shifts: unknown
   /** What to show next to the term: the office (in a doctor's details) or the doctor (in an office's details). */
   counterpart: "doctor" | "office"
@@ -37,6 +41,8 @@ export function ShiftList({ shifts, counterpart }: Props) {
   const rows = [...((shifts as Shift[] | undefined) ?? [])].sort((a, b) =>
     `${a.date}T${a.startTime}`.localeCompare(`${b.date}T${b.startTime}`),
   )
+
+  const counterpartLabel = (s: Shift) => (counterpart === "office" ? formatOffice(s.office) : doctorName(s.doctor))
 
   const remove = useMutation({
     mutationFn: (shift: Shift) => api<void>("DELETE", `/shifts/${shift.id}`),
@@ -83,7 +89,7 @@ export function ShiftList({ shifts, counterpart }: Props) {
                   {formatTime(s.startTime)}–{formatTime(s.endTime)}
                 </TableCell>
                 <TableCell className={cn("px-3", counterpart === "office" && "font-mono")}>
-                  {counterpart === "office" ? formatOffice(s.office) : doctorName(s.doctor)}
+                  {counterpartLabel(s)}
                 </TableCell>
                 <TableCell className="px-3 text-right">
                   <Tooltip>
@@ -116,7 +122,8 @@ export function ShiftList({ shifts, counterpart }: Props) {
                 <EndpointTag method="DELETE" path={`/shifts/${deleteTarget?.id ?? ""}`} />
                 {deleteTarget && (
                   <span>
-                    {formatShiftTerm(deleteTarget)} · {doctorName(deleteTarget.doctor)} · office {formatOffice(deleteTarget.office)}
+                    {formatShiftTerm(deleteTarget)} · {counterpart === "office" ? "office " : ""}
+                    {counterpartLabel(deleteTarget)}
                   </span>
                 )}
                 <span>The doctor and the office become available at this time again. This action cannot be undone.</span>

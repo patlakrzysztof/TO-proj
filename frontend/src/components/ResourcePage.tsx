@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { Eye, Hash, Inbox, Info, Loader2, Plus, RefreshCw, Search, Trash2, X } from "lucide-react"
+import { Eye, Hash, Inbox, Loader2, Plus, RefreshCw, Search, Trash2, X } from "lucide-react"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -44,14 +44,11 @@ export function ResourcePage({ def }: { def: ResourceDef }) {
     return () => clearTimeout(t)
   }, [flashId])
 
-  // A resource without columns and filter (shifts) has no list endpoint.
-  const columns = def.columns ?? []
-  const hasList = def.columns !== undefined && def.filter !== undefined
+  const columns = def.columns
 
   const list = useQuery({
     queryKey: [def.key, "list", filter],
     queryFn: () => resourceApi.list(def, filter || undefined),
-    enabled: hasList,
   })
 
   const remove = useMutation({
@@ -69,7 +66,7 @@ export function ResourcePage({ def }: { def: ResourceDef }) {
 
   const parsedId = idInput.trim()
   const idValid = /^\d+$/.test(parsedId)
-  const rows = list.data ?? []
+  const rows = def.sort ? [...(list.data ?? [])].sort(def.sort) : (list.data ?? [])
   const Icon = def.icon
 
   return (
@@ -90,7 +87,7 @@ export function ResourcePage({ def }: { def: ResourceDef }) {
           </Button>
         </div>
         <div className="flex flex-wrap gap-x-4 gap-y-1.5">
-          {def.filter && <EndpointTag method="GET" path={`${def.path}?${def.filter.param}=`} />}
+          <EndpointTag method="GET" path={def.filter ? `${def.path}?${def.filter.param}=` : def.path} />
           <EndpointTag method="GET" path={`${def.path}/{id}`} />
           <EndpointTag method="POST" path={def.path} />
           <EndpointTag method="DELETE" path={`${def.path}/{id}`} />
@@ -168,114 +165,105 @@ export function ResourcePage({ def }: { def: ResourceDef }) {
           </div>
         </div>
 
-        {!hasList ? (
-          <div className="flex flex-col items-center gap-3 px-6 py-12 text-center">
-            <Info className="size-8 text-muted-foreground opacity-50" />
-            <p className="max-w-lg text-sm text-muted-foreground">{def.noListHint}</p>
-          </div>
-        ) : (
-          <>
-            {/* Table */}
-            <div className="flex items-center justify-between px-4 pt-3 pb-1 text-xs text-muted-foreground">
-              <span>
-                {list.isSuccess && (
+        {/* Table */}
+        <div className="flex items-center justify-between px-4 pt-3 pb-1 text-xs text-muted-foreground">
+          <span>
+            {list.isSuccess && (
+              <>
+                {plural(rows.length, "record", "records")}
+                {filter && (
                   <>
-                    {plural(rows.length, "record", "records")}
-                    {filter && (
-                      <>
-                        {" "}for {def.filter?.label} = <code className="font-mono">{filter}</code>
-                      </>
-                    )}
+                    {" "}for {def.filter?.label} = <code className="font-mono">{filter}</code>
                   </>
                 )}
-              </span>
-              <Button variant="ghost" size="sm" onClick={() => list.refetch()} disabled={list.isFetching}>
-                <RefreshCw className={cn(list.isFetching && "animate-spin")} /> Refresh
-              </Button>
-            </div>
-            <Table>
-              <TableHeader>
-                <TableRow className="hover:bg-transparent">
-                  {columns.map((c) => (
-                    <TableHead key={c.key} className={cn("px-4", c.key === "id" && "w-16")}>
-                      {c.label}
-                    </TableHead>
-                  ))}
-                  <TableHead className="w-24 px-4 text-right">Actions</TableHead>
+              </>
+            )}
+          </span>
+          <Button variant="ghost" size="sm" onClick={() => list.refetch()} disabled={list.isFetching}>
+            <RefreshCw className={cn(list.isFetching && "animate-spin")} /> Refresh
+          </Button>
+        </div>
+        <Table>
+          <TableHeader>
+            <TableRow className="hover:bg-transparent">
+              {columns.map((c) => (
+                <TableHead key={c.key} className={cn("px-4", c.key === "id" && "w-16")}>
+                  {c.label}
+                </TableHead>
+              ))}
+              <TableHead className="w-24 px-4 text-right">Actions</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {list.isLoading ? (
+              Array.from({ length: 3 }).map((_, i) => (
+                <TableRow key={i}>
+                  <TableCell colSpan={columns.length + 1} className="px-4">
+                    <Skeleton className="h-5 w-full" />
+                  </TableCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {list.isLoading ? (
-                  Array.from({ length: 3 }).map((_, i) => (
-                    <TableRow key={i}>
-                      <TableCell colSpan={columns.length + 1} className="px-4">
-                        <Skeleton className="h-5 w-full" />
-                      </TableCell>
-                    </TableRow>
-                  ))
-                ) : list.isError ? (
-                  <TableRow>
-                    <TableCell colSpan={columns.length + 1} className="px-4 py-10 text-center text-sm text-destructive">
-                      Could not load data. See the notification and the request log for details.
+              ))
+            ) : list.isError ? (
+              <TableRow>
+                <TableCell colSpan={columns.length + 1} className="px-4 py-10 text-center text-sm text-destructive">
+                  Could not load data. See the notification and the request log for details.
+                </TableCell>
+              </TableRow>
+            ) : rows.length === 0 ? (
+              <TableRow className="hover:bg-transparent">
+                <TableCell colSpan={columns.length + 1} className="py-12 text-center">
+                  <div className="flex flex-col items-center gap-2 text-muted-foreground">
+                    <Inbox className="size-8 opacity-50" />
+                    <span className="text-sm">{filter ? "No results for this filter" : "No records yet. Add the first one!"}</span>
+                  </div>
+                </TableCell>
+              </TableRow>
+            ) : (
+              rows.map((row: Row) => (
+                <TableRow
+                  key={row.id}
+                  className={cn("cursor-pointer", flashId === row.id && "row-flash")}
+                  onClick={() => setDetailsId(row.id)}
+                >
+                  {columns.map((c) => (
+                    <TableCell key={c.key} className={cn("px-4", c.mono && "font-mono", c.key === "id" && "text-muted-foreground")}>
+                      {c.format ? c.format(row[c.key]) : String(row[c.key] ?? "-")}
                     </TableCell>
-                  </TableRow>
-                ) : rows.length === 0 ? (
-                  <TableRow className="hover:bg-transparent">
-                    <TableCell colSpan={columns.length + 1} className="py-12 text-center">
-                      <div className="flex flex-col items-center gap-2 text-muted-foreground">
-                        <Inbox className="size-8 opacity-50" />
-                        <span className="text-sm">{filter ? "No results for this filter" : "No records yet. Add the first one!"}</span>
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                ) : (
-                  rows.map((row: Row) => (
-                    <TableRow
-                      key={row.id}
-                      className={cn("cursor-pointer", flashId === row.id && "row-flash")}
-                      onClick={() => setDetailsId(row.id)}
-                    >
-                      {columns.map((c) => (
-                        <TableCell key={c.key} className={cn("px-4", c.mono && "font-mono", c.key === "id" && "text-muted-foreground")}>
-                          {c.format ? c.format(row[c.key]) : String(row[c.key] ?? "-")}
-                        </TableCell>
-                      ))}
-                      <TableCell className="px-4 text-right">
-                        <div className="flex justify-end gap-1" onClick={(e) => e.stopPropagation()}>
-                          <Tooltip>
-                            <TooltipTrigger asChild>
-                              <Button variant="ghost" size="icon" className="size-8" onClick={() => setDetailsId(row.id)} aria-label="Details">
-                                <Eye />
-                              </Button>
-                            </TooltipTrigger>
-                            <TooltipContent>GET {def.path}/{row.id}</TooltipContent>
-                          </Tooltip>
-                          <Tooltip>
-                            <TooltipTrigger asChild>
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                className="size-8 text-destructive hover:bg-destructive/10 hover:text-destructive"
-                                onClick={() => setDeleteTarget({ id: row.id, label: def.displayName(row) })}
-                                aria-label="Delete"
-                              >
-                                <Trash2 />
-                              </Button>
-                            </TooltipTrigger>
-                            <TooltipContent>DELETE {def.path}/{row.id}</TooltipContent>
-                          </Tooltip>
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  ))
-                )}
-              </TableBody>
-            </Table>
-          </>
-        )}
+                  ))}
+                  <TableCell className="px-4 text-right">
+                    <div className="flex justify-end gap-1" onClick={(e) => e.stopPropagation()}>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <Button variant="ghost" size="icon" className="size-8" onClick={() => setDetailsId(row.id)} aria-label="Details">
+                            <Eye />
+                          </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>GET {def.path}/{row.id}</TooltipContent>
+                      </Tooltip>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="size-8 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                            onClick={() => setDeleteTarget({ id: row.id, label: def.displayName(row) })}
+                            aria-label="Delete"
+                          >
+                            <Trash2 />
+                          </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>DELETE {def.path}/{row.id}</TooltipContent>
+                      </Tooltip>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))
+            )}
+          </TableBody>
+        </Table>
       </CardContent>
 
-      <CreateDialog def={def} open={createOpen} onOpenChange={setCreateOpen} onCreated={(row) => (hasList ? setFlashId(row.id) : setDetailsId(row.id))} />
+      <CreateDialog def={def} open={createOpen} onOpenChange={setCreateOpen} onCreated={(row) => setFlashId(row.id)} />
       <DetailsSheet def={def} id={detailsId} onClose={() => setDetailsId(null)} />
 
       <AlertDialog open={deleteTarget !== null} onOpenChange={(o) => !o && !remove.isPending && setDeleteTarget(null)}>

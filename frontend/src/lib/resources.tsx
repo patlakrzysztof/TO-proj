@@ -3,7 +3,7 @@ import type { LucideIcon } from "lucide-react"
 import { CalendarClock, DoorOpen, Stethoscope, Users } from "lucide-react"
 import { ShiftList } from "@/components/ShiftList"
 import { plural } from "@/lib/utils"
-import { formatDate, formatDoctor, formatEnum, formatOffice, formatShiftTerm, formatTime } from "@/lib/format"
+import { doctorName, formatDate, formatDoctor, formatEnum, formatOffice, formatShiftTerm, formatShortDate, formatTime } from "@/lib/format"
 import { samplePatient, sampleDoctor, sampleOffice, sampleShift, SPECIALIZATIONS } from "@/lib/generators"
 
 export { formatEnum } from "@/lib/format"
@@ -45,7 +45,7 @@ export interface DetailDef {
  *   POST   {path}                   create
  *   DELETE {path}/{id}              delete
  * Adding a new resource = adding a new entry to the RESOURCES array.
- * A resource without columns and filter has no list endpoint (only details, create and delete).
+ * A resource without a filter only has the plain list endpoint GET {path}.
  */
 export interface ResourceDef {
   key: string
@@ -55,11 +55,11 @@ export interface ResourceDef {
   /** singular, lower case, e.g. "patient" (Add patient, Patient … added) */
   singular: string
   icon: LucideIcon
-  columns?: FieldDef[]
+  columns: FieldDef[]
   formFields: FieldDef[]
   filter?: { param: string; label: string; placeholder: string }
-  /** Shown instead of the table when the resource has no list endpoint. */
-  noListHint?: ReactNode
+  /** Order of the table rows (by default the order returned by the backend). */
+  sort?: (a: Row, b: Row) => number
   /** Note in the create dialog about what the backend validates. */
   formNote?: string
   details: DetailDef[]
@@ -71,8 +71,6 @@ export interface ResourceDef {
 }
 
 const GENDER: Record<string, string> = { MALE: "Male", FEMALE: "Female" }
-
-const tabLink = "font-medium text-primary underline-offset-4 hover:underline"
 
 export const RESOURCES: ResourceDef[] = [
   {
@@ -171,20 +169,17 @@ export const RESOURCES: ResourceDef[] = [
       "Time slots in which a doctor works in an office. A doctor and an office can each have only one shift at a time; a shift may start exactly when another one ends.",
     singular: "shift",
     icon: CalendarClock,
-    // There is no GET /shifts: the shifts are listed in the doctor's and the office's details.
-    noListHint: (
-      <>
-        The API has no endpoint listing all shifts. The shifts of a doctor or an office are shown in their details: open a row in the{" "}
-        <a href="#doctors" className={tabLink}>
-          Doctors
-        </a>{" "}
-        or{" "}
-        <a href="#offices" className={tabLink}>
-          Offices
-        </a>{" "}
-        tab. Use the ID field above to view or delete any shift.
-      </>
-    ),
+    // GET /shifts returns ShiftDetailsResponse[]: id, doctor, office, date, startTime, endTime
+    columns: [
+      { key: "id", label: "ID", mono: true },
+      { key: "date", label: "Day", format: formatShortDate },
+      { key: "startTime", label: "Start", format: formatTime, mono: true },
+      { key: "endTime", label: "End", format: formatTime, mono: true },
+      { key: "doctor", label: "Doctor", format: doctorName },
+      { key: "office", label: "Office", format: formatOffice, mono: true },
+    ],
+    // Chronologically: by day, then by start time.
+    sort: (a, b) => `${a.date}T${a.startTime}`.localeCompare(`${b.date}T${b.startTime}`),
     // POST /shifts takes CreateShiftRequest: doctorId, officeId, date, startTime, endTime
     formFields: [
       {
