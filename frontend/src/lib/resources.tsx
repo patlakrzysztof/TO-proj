@@ -1,7 +1,12 @@
+import type { ReactNode } from "react"
 import type { LucideIcon } from "lucide-react"
-import { DoorOpen, Stethoscope, Users } from "lucide-react"
+import { CalendarClock, DoorOpen, Stethoscope, Users } from "lucide-react"
+import { ShiftList } from "@/components/ShiftList"
 import { plural } from "@/lib/utils"
-import { samplePatient, sampleDoctor, sampleOffice, SPECIALIZATIONS } from "@/lib/generators"
+import { formatDate, formatDoctor, formatEnum, formatOffice, formatShiftTerm, formatTime } from "@/lib/format"
+import { samplePatient, sampleDoctor, sampleOffice, sampleShift, SPECIALIZATIONS } from "@/lib/generators"
+
+export { formatEnum } from "@/lib/format"
 
 export type Row = { id: number } & Record<string, unknown>
 
@@ -15,6 +20,13 @@ export interface FieldDef {
   options?: readonly string[]
   /** Formats the value in the table and in the drop-down. */
   format?: (value: unknown) => string
+  /** Type of the form input (date and time use the browser's pickers). */
+  type?: "text" | "date" | "time"
+  /**
+   * Renders the form field as a drop-down with records of another resource (e.g. the doctor of a shift).
+   * The record's id is sent to the backend as a number.
+   */
+  ref?: { resource: string; path: string; label: (row: Row) => string }
 }
 
 export interface DetailDef {
@@ -22,6 +34,8 @@ export interface DetailDef {
   label: string
   format?: (value: unknown) => string
   mono?: boolean
+  /** Shown as a separate section below the fields (e.g. a list of shifts), rendered by this function. */
+  section?: (value: unknown) => ReactNode
 }
 
 /**
@@ -31,6 +45,7 @@ export interface DetailDef {
  *   POST   {path}                   create
  *   DELETE {path}/{id}              delete
  * Adding a new resource = adding a new entry to the RESOURCES array.
+ * A resource without columns and filter has no list endpoint (only details, create and delete).
  */
 export interface ResourceDef {
   key: string
@@ -40,18 +55,24 @@ export interface ResourceDef {
   /** singular, lower case, e.g. "patient" (Add patient, Patient … added) */
   singular: string
   icon: LucideIcon
-  columns: FieldDef[]
+  columns?: FieldDef[]
   formFields: FieldDef[]
-  filter: { param: string; label: string; placeholder: string }
+  filter?: { param: string; label: string; placeholder: string }
+  /** Shown instead of the table when the resource has no list endpoint. */
+  noListHint?: ReactNode
+  /** Note in the create dialog about what the backend validates. */
+  formNote?: string
   details: DetailDef[]
   displayName: (row: Record<string, unknown>) => string
-  sample: () => Record<string, string>
+  /** Sample form data; gets the records loaded for ref fields (key = resource). */
+  sample: (refs: Record<string, Row[]>) => Record<string, string>
+  /** Other resources whose data change when a record is created or deleted (their queries are refreshed). */
+  invalidates?: string[]
 }
 
 const GENDER: Record<string, string> = { MALE: "Male", FEMALE: "Female" }
 
-/** GENERAL_PRACTITIONER → "General practitioner" */
-export const formatEnum = (v: unknown) => (v ? String(v).charAt(0) + String(v).slice(1).toLowerCase().replaceAll("_", " ") : "-")
+const tabLink = "font-medium text-primary underline-offset-4 hover:underline"
 
 export const RESOURCES: ResourceDef[] = [
   {
@@ -80,11 +101,7 @@ export const RESOURCES: ResourceDef[] = [
       { key: "firstName", label: "First name" },
       { key: "lastName", label: "Last name" },
       { key: "pesel", label: "PESEL", mono: true },
-      {
-        key: "birthDate",
-        label: "Date of birth",
-        format: (v) => (v ? new Date(String(v)).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) : "-"),
-      },
+      { key: "birthDate", label: "Date of birth", format: formatDate },
       { key: "age", label: "Age", format: (v) => plural(Number(v), "year", "years") },
       { key: "gender", label: "Gender", format: (v) => GENDER[String(v)] ?? String(v) },
     ],
@@ -112,13 +129,14 @@ export const RESOURCES: ResourceDef[] = [
       { key: "specialization", label: "Specialization", placeholder: "Select a specialization…", options: SPECIALIZATIONS, format: formatEnum },
     ],
     filter: { param: "pwz", label: "PWZ", placeholder: "Search by PWZ number…" },
-    // GET /doctors/{id} returns DoctorDetailsResponse: id, firstName, lastName, pwz, specialization
+    // GET /doctors/{id} returns DoctorDetailsResponse: id, firstName, lastName, pwz, specialization, shifts
     details: [
       { key: "id", label: "ID", mono: true },
       { key: "firstName", label: "First name" },
       { key: "lastName", label: "Last name" },
       { key: "pwz", label: "PWZ number", mono: true },
       { key: "specialization", label: "Specialization", format: formatEnum },
+      { key: "shifts", label: "Shifts", section: (v) => <ShiftList shifts={v} counterpart="office" /> },
     ],
     displayName: (r) => `${r.firstName} ${r.lastName}`,
     sample: sampleDoctor,
@@ -136,11 +154,70 @@ export const RESOURCES: ResourceDef[] = [
     ],
     formFields: [{ key: "number", label: "Office number", placeholder: "0-1", mono: true }],
     filter: { param: "number", label: "number", placeholder: "Search by office number…" },
+    // GET /offices/{id} returns OfficeDetailsResponse: id, number, shifts
     details: [
       { key: "id", label: "ID", mono: true },
       { key: "number", label: "Office number", mono: true },
+      { key: "shifts", label: "Shifts", section: (v) => <ShiftList shifts={v} counterpart="doctor" /> },
     ],
     displayName: (r) => String(r.number),
     sample: sampleOffice,
+  },
+  {
+    key: "shifts",
+    path: "/shifts",
+    title: "Shifts",
+    description:
+      "Time slots in which a doctor works in an office. A doctor and an office can each have only one shift at a time; a shift may start exactly when another one ends.",
+    singular: "shift",
+    icon: CalendarClock,
+    // There is no GET /shifts: the shifts are listed in the doctor's and the office's details.
+    noListHint: (
+      <>
+        The API has no endpoint listing all shifts. The shifts of a doctor or an office are shown in their details: open a row in the{" "}
+        <a href="#doctors" className={tabLink}>
+          Doctors
+        </a>{" "}
+        or{" "}
+        <a href="#offices" className={tabLink}>
+          Offices
+        </a>{" "}
+        tab. Use the ID field above to view or delete any shift.
+      </>
+    ),
+    // POST /shifts takes CreateShiftRequest: doctorId, officeId, date, startTime, endTime
+    formFields: [
+      {
+        key: "doctorId",
+        label: "Doctor",
+        placeholder: "Select a doctor…",
+        ref: { resource: "doctors", path: "/doctors", label: (r) => `${formatDoctor(r)} (ID ${r.id})` },
+      },
+      {
+        key: "officeId",
+        label: "Office",
+        placeholder: "Select an office…",
+        mono: true,
+        ref: { resource: "offices", path: "/offices", label: (r) => `${r.number} (ID ${r.id})` },
+      },
+      { key: "date", label: "Day", type: "date" },
+      { key: "startTime", label: "Start time", type: "time" },
+      { key: "endTime", label: "End time", type: "time", hint: "Later than the start time, on the same day" },
+    ],
+    formNote:
+      "Business rules are checked by the backend: an invalid time range returns 400, a missing doctor or office 404, a collision with another shift of the doctor or in the office 409.",
+    // GET /shifts/{id} returns ShiftDetailsResponse: id, doctor, office, date, startTime, endTime
+    details: [
+      { key: "id", label: "ID", mono: true },
+      { key: "doctor", label: "Doctor", format: formatDoctor },
+      { key: "office", label: "Office", format: formatOffice, mono: true },
+      { key: "date", label: "Day", format: formatDate },
+      { key: "startTime", label: "Start time", format: formatTime, mono: true },
+      { key: "endTime", label: "End time", format: formatTime, mono: true },
+    ],
+    displayName: (r) => `#${r.id} · ${formatShiftTerm(r)}`,
+    sample: sampleShift,
+    // A new or deleted shift changes the shift lists in the doctor's and the office's details.
+    invalidates: ["doctors", "offices"],
   },
 ]

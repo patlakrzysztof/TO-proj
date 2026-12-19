@@ -83,3 +83,22 @@ export function sampleDoctor() {
 export function sampleOffice() {
   return { number: `${rnd(0, 4)}-${rnd(1, 30)}` }
 }
+
+const pad = (n: number) => String(n).padStart(2, "0")
+
+/** Shift in the next two weeks for a random existing doctor and office (may collide with another shift → 409). */
+export function sampleShift(refs: Record<string, { id: number }[]>) {
+  const doctors = refs.doctors ?? []
+  const offices = refs.offices ?? []
+  const day = new Date()
+  day.setDate(day.getDate() + rnd(1, 14))
+  const start = rnd(7, 15)
+  const end = Math.min(start + rnd(2, 6), 22)
+  return {
+    doctorId: doctors.length ? String(pick(doctors).id) : "",
+    officeId: offices.length ? String(pick(offices).id) : "",
+    date: `${day.getFullYear()}-${pad(day.getMonth() + 1)}-${pad(day.getDate())}`,
+    startTime: `${pad(start)}:00`,
+    endTime: `${pad(end)}:00`,
+  }
+}
