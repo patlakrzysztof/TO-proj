@@ -36,7 +36,7 @@ public class OfficeController {
             @Parameter(description = "Optional office number to filter offices", example = "0-1")
             @RequestParam(required=false) String number) {
         if(number != null)
-            return officeService.getOfficesByNumber(number).map(List::of).orElse(List.of());
+            return officeService.getOfficeByNumber(number).map(List::of).orElse(List.of());
         else
             return officeService.getOffices();
     }

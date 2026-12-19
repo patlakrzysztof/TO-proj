@@ -1,5 +1,6 @@
 package pl.edu.agh.to.clinic.shift;
 
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -14,6 +15,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Service
+@Transactional(readOnly = true)
 public class ShiftService {
     private final ShiftRepository shiftRepository;
     private final DoctorRepository doctorRepository;
@@ -28,7 +30,15 @@ public class ShiftService {
         this.officeRepository = officeRepository;
     }
 
-    public Optional<ShiftDetailsResponse> getShiftDetailed(int id) {
+    public List<ShiftDetailsResponse> getShifts() {
+        return shiftRepository
+                .findAll()
+                .stream()
+                .map(ShiftDetailsResponse::from)
+                .toList();
+    }
+
+    public Optional<ShiftDetailsResponse> getShiftDetails(int id) {
         return shiftRepository.findById(id).map(ShiftDetailsResponse::from);
     }
 
@@ -37,6 +47,7 @@ public class ShiftService {
                 && req.startTime().isBefore(shift.getEndTime()));
     }
 
+    @Transactional
     public ShiftDetailsResponse createShift(CreateShiftRequest req){
         if(!req.startTime().isBefore(req.endTime())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Shift start time must be before end time");
@@ -59,6 +70,7 @@ public class ShiftService {
         return ShiftDetailsResponse.from(shiftRepository.save(shift));
     }
 
+    @Transactional
     public void deleteShift(int id){
         if(!shiftRepository.existsById(id)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Shift not found");
