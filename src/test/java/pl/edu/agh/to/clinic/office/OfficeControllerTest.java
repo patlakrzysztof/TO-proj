@@ -40,13 +40,13 @@ class OfficeControllerTest {
 
         // trzeba sie upewnic ze kontroler wszed do galezi else (bez filtrowania po numerze)
         verify(officeService).getOffices();
-        verify(officeService, never()).getOfficesByNumber(any());
+        verify(officeService, never()).getOfficeByNumber(any());
     }
 
     @Test
     void shouldReturnFilteredOfficeWhenNumberIsProvided() throws Exception {
         OfficeResponse officeResponse = new OfficeResponse(1, "0-1");
-        when(officeService.getOfficesByNumber("0-1")).thenReturn(Optional.of(officeResponse));
+        when(officeService.getOfficeByNumber("0-1")).thenReturn(Optional.of(officeResponse));
 
         mockMvc.perform(get("/offices").param("number", "0-1"))
                 .andExpect(status().isOk())
@@ -55,13 +55,13 @@ class OfficeControllerTest {
                 .andExpect(jsonPath("$[0].number").value("0-1"));
 
         // Kontroler powinien zamienić Optional na listę jednoelementową i nie pobierać wszystkich gabinetów
-        verify(officeService).getOfficesByNumber("0-1");
+        verify(officeService).getOfficeByNumber("0-1");
         verify(officeService, never()).getOffices();
     }
 
     @Test
     void shouldReturnEmptyListWhenOfficeWithGivenNumberDoesNotExist() throws Exception {
-        when(officeService.getOfficesByNumber("9-9")).thenReturn(Optional.empty());
+        when(officeService.getOfficeByNumber("9-9")).thenReturn(Optional.empty());
 
         // brak pasującego gabinetu zwraca 200 OK z pustą listą [] zamiast 404
         mockMvc.perform(get("/offices").param("number", "9-9"))

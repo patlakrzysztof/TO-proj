@@ -13,6 +13,8 @@ import org.springframework.web.server.ResponseStatusException;
 import pl.edu.agh.to.clinic.shift.dtos.CreateShiftRequest;
 import pl.edu.agh.to.clinic.shift.dtos.ShiftDetailsResponse;
 
+import java.util.List;
+
 @RestController
 @RequestMapping(path="shifts")
 @Tag(name = "Shifts", description = "Endpoints for managing shifts")
@@ -21,6 +23,17 @@ public class ShiftController {
 
     public ShiftController(ShiftService shiftService) {
         this.shiftService = shiftService;
+    }
+
+
+    @GetMapping
+    @Operation(
+            summary = "Get shifts",
+            description = "Retrieves all shifts."
+    )
+    @ApiResponse(responseCode = "200", description ="Successfully retrieved the list of shifts")
+    public List<ShiftDetailsResponse> getShifts() {
+        return shiftService.getShifts();
     }
 
     @GetMapping("/{id}")
@@ -34,7 +47,7 @@ public class ShiftController {
             @Parameter(description = "Unique ID of the shift", example = "1")
             @PathVariable int id ) {
 
-        return shiftService.getShiftDetailed(id)
+        return shiftService.getShiftDetails(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Shift not found"));
     }
 
