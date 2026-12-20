@@ -6,10 +6,15 @@ import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import pl.edu.agh.to.clinic.doctor.Specialization;
+import pl.edu.agh.to.clinic.doctor.dtos.DoctorResponse;
 import pl.edu.agh.to.clinic.office.dtos.CreateOfficeRequest;
 import pl.edu.agh.to.clinic.office.dtos.OfficeDetailsResponse;
 import pl.edu.agh.to.clinic.office.dtos.OfficeResponse;
+import pl.edu.agh.to.clinic.shift.dtos.OfficeShiftResponse;
 
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -70,14 +75,45 @@ class OfficeControllerTest {
     }
 
     @Test
-    void shouldReturn200WhenOfficeDetailsAreFound() throws Exception {
+    void shouldReturn200WhenOfficeDetailsAreFoundWithoutShift() throws Exception {
         OfficeDetailsResponse details = new OfficeDetailsResponse(1, "0-1", List.of());
         when(officeService.getOfficeDetails(1)).thenReturn(Optional.of(details));
 
         mockMvc.perform(get("/offices/1"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(1))
-                .andExpect(jsonPath("$.number").value("0-1"));
+                .andExpect(jsonPath("$.number").value("0-1"))
+                .andExpect(jsonPath("$.shifts").isArray())
+                .andExpect(jsonPath("$.shifts").isEmpty());
+    }
+
+    @Test
+    void shouldReturn200WhenOfficeDetailsAreFoundWithShift() throws Exception {
+        DoctorResponse doctor = new DoctorResponse(10, "Arkadiusz", "Bupop", Specialization.SURGEON);
+        OfficeShiftResponse shift = new OfficeShiftResponse(
+                100,
+                doctor,
+                LocalDate.of(2026, 12, 19),
+                LocalTime.of(8, 0),
+                LocalTime.of(12, 0)
+        );
+        OfficeDetailsResponse details = new OfficeDetailsResponse(1, "0-1", List.of(shift));
+        when(officeService.getOfficeDetails(1)).thenReturn(Optional.of(details));
+
+        mockMvc.perform(get("/offices/1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(1))
+                .andExpect(jsonPath("$.number").value("0-1"))
+                .andExpect(jsonPath("$.shifts").isArray())
+                .andExpect(jsonPath("$.shifts.length()").value(1))
+                .andExpect(jsonPath("$.shifts[0].id").value(100))
+                .andExpect(jsonPath("$.shifts[0].doctor.id").value(10))
+                .andExpect(jsonPath("$.shifts[0].doctor.firstName").value("Arkadiusz"))
+                .andExpect(jsonPath("$.shifts[0].doctor.lastName").value("Bupop"))
+                .andExpect(jsonPath("$.shifts[0].doctor.specialization").value("SURGEON"))
+                .andExpect(jsonPath("$.shifts[0].date").value("2026-12-19"))
+                .andExpect(jsonPath("$.shifts[0].startTime").value("08:00:00"))
+                .andExpect(jsonPath("$.shifts[0].endTime").value("12:00:00"));
     }
 
     @Test

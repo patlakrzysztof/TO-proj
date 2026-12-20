@@ -58,10 +58,25 @@ class OfficeServiceTest {
     @Test
     void shouldDeleteOfficeWhenExists() {
         when(officeRepository.existsById(1)).thenReturn(true);
+        when(shiftRepository.existsByOfficeId(1)).thenReturn(false);
 
         officeService.deleteOffice(1);
 
         verify(officeRepository).deleteById(1);
+    }
+
+    @Test
+    void shouldThrowConflictWhenDeletingOfficeWithShift() {
+        when(officeRepository.existsById(1)).thenReturn(true);
+        when(shiftRepository.existsByOfficeId(1)).thenReturn(true);
+
+        // ma byc status 409
+        assertThatThrownBy(() -> officeService.deleteOffice(1))
+                .isInstanceOf(ResponseStatusException.class)
+                .extracting(ex -> ((ResponseStatusException) ex).getStatusCode())
+                .isEqualTo(HttpStatus.CONFLICT);
+
+        verify(officeRepository, never()).deleteById(any());
     }
 
     @Test
