@@ -135,7 +135,7 @@ class DoctorControllerTest {
                 .andExpect(jsonPath("$.shifts.length()").value(1))
                 .andExpect(jsonPath("$.shifts[0].id").value(1))
                 .andExpect(jsonPath("$.shifts[0].office.id").value(2))
-                .andExpect(jsonPath("$.shifts[0].office.number").value("101")) // sprawdź nazwę pola w OfficeResponse
+                .andExpect(jsonPath("$.shifts[0].office.number").value("101"))
                 .andExpect(jsonPath("$.shifts[0].date").value("2026-12-19"))
                 .andExpect(jsonPath("$.shifts[0].startTime").value("08:00:00"))
                 .andExpect(jsonPath("$.shifts[0].endTime").value("12:00:00"));

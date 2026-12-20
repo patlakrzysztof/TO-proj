@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import pl.edu.agh.to.clinic.doctor.pwzvalid.PWZ;
 import pl.edu.agh.to.clinic.shift.Shift;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Entity
@@ -13,7 +14,7 @@ public class Doctor {
     private int id;
 
     @OneToMany(mappedBy = "doctor")
-    private List<Shift> shifts;
+    private List<Shift> shifts = new ArrayList<>();
 
     @Column(nullable = false)
     private String firstName;

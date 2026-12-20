@@ -176,6 +176,38 @@ public class ShiftServiceTest {
         verifyNoInteractions(doctorRepository, officeRepository, shiftRepository);
     }
 
+    @Test
+    void shouldThrowNotFoundWhenDoctorDoesNotExist() {
+        CreateShiftRequest req = new CreateShiftRequest(99, 2, SHIFT_DATE, LocalTime.of(8, 0), LocalTime.of(12, 0));
+
+        when(doctorRepository.findById(99)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> shiftService.createShift(req))
+                .isInstanceOfSatisfying(ResponseStatusException.class, ex -> {
+                    assertThat(ex.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+                    assertThat(ex.getReason()).isEqualTo("Doctor not found");
+                });
+
+        verify(shiftRepository, never()).save(any());
+    }
+
+    @Test
+    void shouldThrowNotFoundWhenOfficeDoesNotExist() {
+        Doctor doctor = mock(Doctor.class);
+        CreateShiftRequest req = new CreateShiftRequest(1, 99, SHIFT_DATE, LocalTime.of(8, 0), LocalTime.of(12, 0));
+
+        when(doctorRepository.findById(1)).thenReturn(Optional.of(doctor));
+        when(officeRepository.findById(99)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> shiftService.createShift(req))
+                .isInstanceOfSatisfying(ResponseStatusException.class, ex -> {
+                    assertThat(ex.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+                    assertThat(ex.getReason()).isEqualTo("Office not found");
+                });
+
+        verify(shiftRepository, never()).save(any());
+    }
+
     @ParameterizedTest
     @CsvSource({
             "09:00, 11:00", // nachodzenie od lewej (w tył)
