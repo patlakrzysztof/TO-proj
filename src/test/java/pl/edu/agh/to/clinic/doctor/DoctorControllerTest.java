@@ -9,7 +9,11 @@ import org.springframework.test.web.servlet.MockMvc;
 import pl.edu.agh.to.clinic.doctor.dtos.CreateDoctorRequest;
 import pl.edu.agh.to.clinic.doctor.dtos.DoctorDetailsResponse;
 import pl.edu.agh.to.clinic.doctor.dtos.DoctorResponse;
+import pl.edu.agh.to.clinic.office.dtos.OfficeResponse;
+import pl.edu.agh.to.clinic.shift.dtos.DoctorShiftResponse;
 
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -85,6 +89,56 @@ class DoctorControllerTest {
                 .andExpect(jsonPath("$.lastName").value("Bupop"))
                 .andExpect(jsonPath("$.pwz").value("4301371"))
                 .andExpect(jsonPath("$.specialization").value("SURGEON"));
+    }
+
+    @Test
+    void shouldReturn200WhenDoctorDetailsAreFoundWithoutShift() throws Exception {
+        DoctorDetailsResponse details = new DoctorDetailsResponse(
+                1, "Arkadiusz", "Bupop", "4301371", SURGEON, List.of()
+        );
+        when(doctorService.getDoctorDetails(1)).thenReturn(Optional.of(details));
+
+        mockMvc.perform(get("/doctors/1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(1))
+                .andExpect(jsonPath("$.firstName").value("Arkadiusz"))
+                .andExpect(jsonPath("$.lastName").value("Bupop"))
+                .andExpect(jsonPath("$.pwz").value("4301371"))
+                .andExpect(jsonPath("$.specialization").value("SURGEON"))
+                .andExpect(jsonPath("$.shifts").isArray())
+                .andExpect(jsonPath("$.shifts").isEmpty());
+    }
+
+    @Test
+    void shouldReturn200WhenDoctorDetailsAreFoundWithShift() throws Exception {
+        OfficeResponse office = new OfficeResponse(2, "101");
+        DoctorShiftResponse shift = new DoctorShiftResponse(
+                1,
+                office,
+                LocalDate.of(2026, 12, 19),
+                LocalTime.of(8, 0),
+                LocalTime.of(12, 0)
+        );
+        DoctorDetailsResponse details = new DoctorDetailsResponse(
+                1, "Arkadiusz", "Bupop", "4301371", SURGEON, List.of(shift)
+        );
+        when(doctorService.getDoctorDetails(1)).thenReturn(Optional.of(details));
+
+        mockMvc.perform(get("/doctors/1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(1))
+                .andExpect(jsonPath("$.firstName").value("Arkadiusz"))
+                .andExpect(jsonPath("$.lastName").value("Bupop"))
+                .andExpect(jsonPath("$.pwz").value("4301371"))
+                .andExpect(jsonPath("$.specialization").value("SURGEON"))
+                .andExpect(jsonPath("$.shifts").isArray())
+                .andExpect(jsonPath("$.shifts.length()").value(1))
+                .andExpect(jsonPath("$.shifts[0].id").value(1))
+                .andExpect(jsonPath("$.shifts[0].office.id").value(2))
+                .andExpect(jsonPath("$.shifts[0].office.number").value("101")) // sprawdź nazwę pola w OfficeResponse
+                .andExpect(jsonPath("$.shifts[0].date").value("2026-12-19"))
+                .andExpect(jsonPath("$.shifts[0].startTime").value("08:00:00"))
+                .andExpect(jsonPath("$.shifts[0].endTime").value("12:00:00"));
     }
 
     @Test

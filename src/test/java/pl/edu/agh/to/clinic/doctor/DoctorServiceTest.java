@@ -65,10 +65,26 @@ class DoctorServiceTest {
     @Test
     void shouldDeleteDoctorWhenExists() {
         when(doctorRepository.existsById(1)).thenReturn(true);
+        when(shiftRepository.existsByDoctorId(1)).thenReturn(false);
 
         doctorService.deleteDoctor(1);
 
         verify(doctorRepository).deleteById(1);
+
+    }
+
+    @Test
+    void shouldThrowConflictWhenDeletingDoctorWithExistingShift() {
+        when(doctorRepository.existsById(1)).thenReturn(true);
+        when(shiftRepository.existsByDoctorId(1)).thenReturn(true);
+
+        // 409 CONFLICT
+        assertThatThrownBy(() -> doctorService.deleteDoctor(1))
+                .isInstanceOf(ResponseStatusException.class)
+                .extracting(ex -> ((ResponseStatusException) ex).getStatusCode())
+                .isEqualTo(HttpStatus.CONFLICT);
+
+        verify(doctorRepository, never()).deleteById(any());
     }
 
     @Test
