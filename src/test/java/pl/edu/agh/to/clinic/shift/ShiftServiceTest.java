@@ -1,4 +1,4 @@
-package pl.edu.agh.to.clinic.shifts;
+package pl.edu.agh.to.clinic.shift;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -7,7 +7,6 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 import pl.edu.agh.to.clinic.doctor.Doctor;
@@ -15,9 +14,6 @@ import pl.edu.agh.to.clinic.doctor.DoctorRepository;
 import pl.edu.agh.to.clinic.doctor.Specialization;
 import pl.edu.agh.to.clinic.office.Office;
 import pl.edu.agh.to.clinic.office.OfficeRepository;
-import pl.edu.agh.to.clinic.shift.Shift;
-import pl.edu.agh.to.clinic.shift.ShiftRepository;
-import pl.edu.agh.to.clinic.shift.ShiftService;
 import pl.edu.agh.to.clinic.shift.dtos.CreateShiftRequest;
 import pl.edu.agh.to.clinic.shift.dtos.ShiftDetailsResponse;
 

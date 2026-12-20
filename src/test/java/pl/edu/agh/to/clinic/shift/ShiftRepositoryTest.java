@@ -1,6 +1,5 @@
-package pl.edu.agh.to.clinic.shifts;
+package pl.edu.agh.to.clinic.shift;
 
-import org.assertj.core.api.AbstractBooleanArrayAssert;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -10,8 +9,6 @@ import pl.edu.agh.to.clinic.doctor.DoctorRepository;
 import pl.edu.agh.to.clinic.doctor.Specialization;
 import pl.edu.agh.to.clinic.office.Office;
 import pl.edu.agh.to.clinic.office.OfficeRepository;
-import pl.edu.agh.to.clinic.shift.Shift;
-import pl.edu.agh.to.clinic.shift.ShiftRepository;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
