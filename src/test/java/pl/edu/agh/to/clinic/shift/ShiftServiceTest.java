@@ -8,6 +8,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.web.server.ResponseStatusException;
 import pl.edu.agh.to.clinic.doctor.Doctor;
 import pl.edu.agh.to.clinic.doctor.DoctorRepository;
@@ -43,38 +44,15 @@ public class ShiftServiceTest {
     @InjectMocks
     private ShiftService shiftService;
 
-    private Doctor createMockDoctor(int id) {
-        Doctor doctor = mock(Doctor.class);
-        when(doctor.getId()).thenReturn(id);
-        when(doctor.getFirstName()).thenReturn("Arkadiusz");
-        when(doctor.getLastName()).thenReturn("Bupop");
-        when(doctor.getSpecialization()).thenReturn(Specialization.SURGEON);
-        return doctor;
-    }
-
-    private Office createMockOffice(int id) {
-        Office office = mock(Office.class);
-        when(office.getId()).thenReturn(id);
-        when(office.getNumber()).thenReturn("0-1");
-        return office;
-    }
-
-    private Shift createMockShift(int id, Doctor doctor, Office office) {
-        Shift shift = mock(Shift.class);
-        when(shift.getId()).thenReturn(id);
-        when(shift.getDoctor()).thenReturn(doctor);
-        when(shift.getOffice()).thenReturn(office);
-        when(shift.getDate()).thenReturn(SHIFT_DATE);
-        when(shift.getStartTime()).thenReturn(LocalTime.of(8, 0));
-        when(shift.getEndTime()).thenReturn(LocalTime.of(12, 0));
-        return shift;
-    }
 
     @Test
     void shouldReturnAllShiftsWhenShiftsExist() {
-        Doctor doctor = createMockDoctor(1);
-        Office office = createMockOffice(2);
-        Shift shift = createMockShift(10, doctor, office);
+        Doctor doctor = new Doctor("Arkadiusz", "Bupop","1234567", Specialization.SURGEON);
+        Office office = new Office("0-1");
+        Shift shift = new Shift(doctor, office, SHIFT_DATE, LocalTime.of(8, 0), LocalTime.of(12, 0));
+        ReflectionTestUtils.setField(doctor, "id", 1);
+        ReflectionTestUtils.setField(office, "id", 2);
+        ReflectionTestUtils.setField(shift, "id", 10);
         when(shiftRepository.findAll()).thenReturn(List.of(shift));
 
         List<ShiftDetailsResponse> result = shiftService.getShifts();
@@ -104,17 +82,16 @@ public class ShiftServiceTest {
 
     @Test
     void shouldReturnShiftDetailsWhenShiftExists() {
-        Doctor doctor = createMockDoctor(1);
-        Office office = createMockOffice(2);
-        Shift shift = createMockShift(10, doctor, office);
+        Doctor doctor = new Doctor("Arkadiusz", "Bupop","1234567", Specialization.SURGEON);
+        Office office = new Office("0-1");
+        Shift shift = new Shift(doctor, office, SHIFT_DATE, LocalTime.of(8, 0), LocalTime.of(12, 0));
         when(shiftRepository.findById(10)).thenReturn(Optional.of(shift));
 
         Optional<ShiftDetailsResponse> result = shiftService.getShiftDetails(10);
 
         assertThat(result).isPresent();
-        assertThat(result.get().id()).isEqualTo(10);
-        assertThat(result.get().doctor().id()).isEqualTo(1);
-        assertThat(result.get().office().id()).isEqualTo(2);
+        assertThat(result.get().doctor().lastName()).isEqualTo("Bupop");
+        assertThat(result.get().office().number()).isEqualTo("0-1");
         assertThat(result.get().date()).isEqualTo(SHIFT_DATE);
         assertThat(result.get().startTime()).isEqualTo(LocalTime.of(8, 0));
         assertThat(result.get().endTime()).isEqualTo(LocalTime.of(12, 0));
@@ -131,8 +108,8 @@ public class ShiftServiceTest {
 
     @Test
     void shouldCreateShiftWhenRequestIsValid() {
-        Doctor doctor = createMockDoctor(1);
-        Office office = createMockOffice(2);
+        Doctor doctor = new Doctor("Arkadiusz", "Bupop", "1234567", Specialization.SURGEON);
+        Office office = new Office("0-1");
         CreateShiftRequest req = new CreateShiftRequest(1, 2, SHIFT_DATE, LocalTime.of(8, 0), LocalTime.of(12, 0));
 
         when(doctorRepository.findById(1)).thenReturn(Optional.of(doctor));
@@ -143,8 +120,8 @@ public class ShiftServiceTest {
 
         ShiftDetailsResponse created = shiftService.createShift(req);
 
-        assertThat(created.doctor().id()).isEqualTo(1);
-        assertThat(created.office().id()).isEqualTo(2);
+        assertThat(created.doctor().lastName()).isEqualTo("Bupop");
+        assertThat(created.office().number()).isEqualTo("0-1");
         assertThat(created.date()).isEqualTo(SHIFT_DATE);
         assertThat(created.startTime()).isEqualTo(LocalTime.of(8, 0));
         assertThat(created.endTime()).isEqualTo(LocalTime.of(12, 0));
@@ -193,7 +170,7 @@ public class ShiftServiceTest {
 
     @Test
     void shouldThrowNotFoundWhenOfficeDoesNotExist() {
-        Doctor doctor = mock(Doctor.class);
+        Doctor doctor = new Doctor("Arkadiusz", "Bupop", "1234567", Specialization.SURGEON);
         CreateShiftRequest req = new CreateShiftRequest(1, 99, SHIFT_DATE, LocalTime.of(8, 0), LocalTime.of(12, 0));
 
         when(doctorRepository.findById(1)).thenReturn(Optional.of(doctor));
@@ -217,8 +194,8 @@ public class ShiftServiceTest {
             "08:00, 14:00"  // otacza istniejący
     })
     void shouldThrowConflictWhenDoctorHasOverlappingShift(LocalTime newStart, LocalTime newEnd) {
-        Doctor doctor = mock(Doctor.class);
-        Office office = mock(Office.class);
+        Doctor doctor = new Doctor("Arkadiusz", "Bupop", "1234567", Specialization.SURGEON);
+        Office office = new Office("0-1");
         Shift existingShift = new Shift(doctor, office, SHIFT_DATE, LocalTime.of(10, 0), LocalTime.of(12, 0));
         CreateShiftRequest req = new CreateShiftRequest(1, 2, SHIFT_DATE, newStart, newEnd);
 
@@ -244,8 +221,8 @@ public class ShiftServiceTest {
             "08:00, 14:00"  // otacza istniejący
     })
     void shouldThrowConflictWhenOfficeHasOverlappingShift(LocalTime newStart, LocalTime newEnd) {
-        Doctor doctor = mock(Doctor.class);
-        Office office = mock(Office.class);
+        Doctor doctor = new Doctor("Arkadiusz", "Bupop", "1234567", Specialization.SURGEON);
+        Office office = new Office("0-1");
         Shift existingShift = new Shift(doctor, office, SHIFT_DATE, LocalTime.of(10, 0), LocalTime.of(12, 0));
         CreateShiftRequest req = new CreateShiftRequest(1, 2, SHIFT_DATE, newStart,newEnd);
 
@@ -269,8 +246,8 @@ public class ShiftServiceTest {
             "12:00, 14:00"  // styk prawostronny (zaczyna się równo z końcem)
     })
     void shouldAllowCreatingShiftAdjacentToExistingShift(LocalTime newStart, LocalTime newEnd) {
-        Doctor doctor = createMockDoctor(1);
-        Office office = createMockOffice(2);
+        Doctor doctor = new Doctor("Arkadiusz", "Bupop", "1234567", Specialization.SURGEON);
+        Office office = new Office("0-1");
         Shift existingShift = new Shift(doctor, office, SHIFT_DATE, LocalTime.of(10, 0), LocalTime.of(12, 0));
         CreateShiftRequest req = new CreateShiftRequest(1, 2, SHIFT_DATE, newStart, newEnd);
 
