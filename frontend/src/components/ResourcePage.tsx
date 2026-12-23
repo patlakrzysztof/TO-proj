@@ -44,6 +44,8 @@ export function ResourcePage({ def }: { def: ResourceDef }) {
     return () => clearTimeout(t)
   }, [flashId])
 
+  const columns = def.columns
+
   const list = useQuery({
     queryKey: [def.key, "list", filter],
     queryFn: () => resourceApi.list(def, filter || undefined),
@@ -53,7 +55,7 @@ export function ResourcePage({ def }: { def: ResourceDef }) {
     mutationFn: (target: DeleteTarget) => resourceApi.remove(def, target.id),
     onSuccess: (_, target) => {
       notifySuccess(`${capitalize(def.singular)} ${target.label} deleted`, "DELETE", `${def.path}/${target.id}`, 204)
-      queryClient.invalidateQueries({ queryKey: [def.key] })
+      for (const key of [def.key, ...(def.invalidates ?? [])]) queryClient.invalidateQueries({ queryKey: [key] })
       setDeleteTarget(null)
     },
     onError: (err) => {
@@ -64,7 +66,7 @@ export function ResourcePage({ def }: { def: ResourceDef }) {
 
   const parsedId = idInput.trim()
   const idValid = /^\d+$/.test(parsedId)
-  const rows = list.data ?? []
+  const rows = def.sort ? [...(list.data ?? [])].sort(def.sort) : (list.data ?? [])
   const Icon = def.icon
 
   return (
@@ -85,7 +87,7 @@ export function ResourcePage({ def }: { def: ResourceDef }) {
           </Button>
         </div>
         <div className="flex flex-wrap gap-x-4 gap-y-1.5">
-          <EndpointTag method="GET" path={`${def.path}?${def.filter.param}=`} />
+          <EndpointTag method="GET" path={def.filter ? `${def.path}?${def.filter.param}=` : def.path} />
           <EndpointTag method="GET" path={`${def.path}/{id}`} />
           <EndpointTag method="POST" path={def.path} />
           <EndpointTag method="DELETE" path={`${def.path}/{id}`} />
@@ -95,43 +97,45 @@ export function ResourcePage({ def }: { def: ResourceDef }) {
       <CardContent className="p-0">
         {/* Toolbar */}
         <div className="grid gap-3 border-b p-4 lg:grid-cols-[1fr_auto]">
-          <form
-            className="flex flex-col gap-1.5"
-            onSubmit={(e) => {
-              e.preventDefault()
-              setFilter(filterInput.trim())
-            }}
-          >
-            <div className="flex gap-2">
-              <div className="relative flex-1">
-                <Search className="absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
-                <Input
-                  value={filterInput}
-                  onChange={(e) => setFilterInput(e.target.value)}
-                  placeholder={def.filter.placeholder}
-                  className="pl-8 font-mono"
-                />
-              </div>
-              <Button type="submit" variant="secondary">
-                Filter
-              </Button>
-              {filter && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  aria-label="Clear filter"
-                  onClick={() => {
-                    setFilter("")
-                    setFilterInput("")
-                  }}
-                >
-                  <X />
+          {def.filter && (
+            <form
+              className="flex flex-col gap-1.5"
+              onSubmit={(e) => {
+                e.preventDefault()
+                setFilter(filterInput.trim())
+              }}
+            >
+              <div className="flex gap-2">
+                <div className="relative flex-1">
+                  <Search className="absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+                  <Input
+                    value={filterInput}
+                    onChange={(e) => setFilterInput(e.target.value)}
+                    placeholder={def.filter.placeholder}
+                    className="pl-8 font-mono"
+                  />
+                </div>
+                <Button type="submit" variant="secondary">
+                  Filter
                 </Button>
-              )}
-            </div>
-            <EndpointTag method="GET" path={listUrl(def, filter || undefined)} />
-          </form>
+                {filter && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    aria-label="Clear filter"
+                    onClick={() => {
+                      setFilter("")
+                      setFilterInput("")
+                    }}
+                  >
+                    <X />
+                  </Button>
+                )}
+              </div>
+              <EndpointTag method="GET" path={listUrl(def, filter || undefined)} />
+            </form>
+          )}
 
           <div className="flex flex-col gap-1.5">
             <div className="flex gap-2">
@@ -169,7 +173,7 @@ export function ResourcePage({ def }: { def: ResourceDef }) {
                 {plural(rows.length, "record", "records")}
                 {filter && (
                   <>
-                    {" "}for {def.filter.label} = <code className="font-mono">{filter}</code>
+                    {" "}for {def.filter?.label} = <code className="font-mono">{filter}</code>
                   </>
                 )}
               </>
@@ -182,7 +186,7 @@ export function ResourcePage({ def }: { def: ResourceDef }) {
         <Table>
           <TableHeader>
             <TableRow className="hover:bg-transparent">
-              {def.columns.map((c) => (
+              {columns.map((c) => (
                 <TableHead key={c.key} className={cn("px-4", c.key === "id" && "w-16")}>
                   {c.label}
                 </TableHead>
@@ -194,20 +198,20 @@ export function ResourcePage({ def }: { def: ResourceDef }) {
             {list.isLoading ? (
               Array.from({ length: 3 }).map((_, i) => (
                 <TableRow key={i}>
-                  <TableCell colSpan={def.columns.length + 1} className="px-4">
+                  <TableCell colSpan={columns.length + 1} className="px-4">
                     <Skeleton className="h-5 w-full" />
                   </TableCell>
                 </TableRow>
               ))
             ) : list.isError ? (
               <TableRow>
-                <TableCell colSpan={def.columns.length + 1} className="px-4 py-10 text-center text-sm text-destructive">
+                <TableCell colSpan={columns.length + 1} className="px-4 py-10 text-center text-sm text-destructive">
                   Could not load data. See the notification and the request log for details.
                 </TableCell>
               </TableRow>
             ) : rows.length === 0 ? (
               <TableRow className="hover:bg-transparent">
-                <TableCell colSpan={def.columns.length + 1} className="py-12 text-center">
+                <TableCell colSpan={columns.length + 1} className="py-12 text-center">
                   <div className="flex flex-col items-center gap-2 text-muted-foreground">
                     <Inbox className="size-8 opacity-50" />
                     <span className="text-sm">{filter ? "No results for this filter" : "No records yet. Add the first one!"}</span>
@@ -221,7 +225,7 @@ export function ResourcePage({ def }: { def: ResourceDef }) {
                   className={cn("cursor-pointer", flashId === row.id && "row-flash")}
                   onClick={() => setDetailsId(row.id)}
                 >
-                  {def.columns.map((c) => (
+                  {columns.map((c) => (
                     <TableCell key={c.key} className={cn("px-4", c.mono && "font-mono", c.key === "id" && "text-muted-foreground")}>
                       {c.format ? c.format(row[c.key]) : String(row[c.key] ?? "-")}
                     </TableCell>

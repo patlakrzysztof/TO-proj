@@ -16,6 +16,7 @@ export default defineConfig({
       "/patients": backend,
       "/doctors": backend,
       "/offices": backend,
+      "/shifts": backend,
       "/swagger-ui": backend,
       "/v3": backend,
       "/h2-console": backend,

@@ -32,10 +32,12 @@ export function DetailsSheet({ def, id, onClose }: Props) {
   }, [query.isError, id])
 
   const data = query.data
+  const fields = def.details.filter((d) => !d.section)
+  const sections = def.details.filter((d) => d.section)
 
   return (
     <Sheet open={id !== null && !query.isError} onOpenChange={(o) => !o && onClose()}>
-      <SheetContent className="w-full gap-0 sm:max-w-md">
+      <SheetContent className={cn("w-full gap-0", sections.length ? "sm:max-w-lg" : "sm:max-w-md")}>
         <SheetHeader className="border-b">
           <SheetTitle>{data ? def.displayName(data) : "Loading…"}</SheetTitle>
           <SheetDescription asChild>
@@ -48,14 +50,14 @@ export function DetailsSheet({ def, id, onClose }: Props) {
         <div className="flex-1 overflow-y-auto p-4">
           {query.isLoading || !data ? (
             <div className="space-y-3">
-              {def.details.map((d) => (
+              {fields.map((d) => (
                 <Skeleton key={d.key} className="h-9 w-full" />
               ))}
             </div>
           ) : (
             <>
               <dl className="divide-y rounded-lg border">
-                {def.details.map((d) => (
+                {fields.map((d) => (
                   <div key={d.key} className="grid grid-cols-[9rem_1fr] gap-2 px-3 py-2.5 text-sm">
                     <dt className="text-muted-foreground">{d.label}</dt>
                     <dd className={cn("font-medium", d.mono && "font-mono")}>
@@ -64,6 +66,12 @@ export function DetailsSheet({ def, id, onClose }: Props) {
                   </div>
                 ))}
               </dl>
+              {sections.map((d) => (
+                <section key={d.key} className="mt-5">
+                  <p className="mb-1.5 text-xs font-medium text-muted-foreground">{d.label}</p>
+                  {d.section!(data[d.key])}
+                </section>
+              ))}
               <p className="mt-5 mb-1.5 text-xs font-medium text-muted-foreground">Raw JSON response</p>
               <pre className="overflow-x-auto rounded-lg bg-zinc-950 p-3 font-mono text-xs leading-relaxed text-zinc-100">
                 {JSON.stringify(data, null, 2)}

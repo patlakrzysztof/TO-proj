@@ -3,6 +3,9 @@ package pl.edu.agh.to.clinic.doctor.dtos;
 import io.swagger.v3.oas.annotations.media.Schema;
 import pl.edu.agh.to.clinic.doctor.Doctor;
 import pl.edu.agh.to.clinic.doctor.Specialization;
+import pl.edu.agh.to.clinic.shift.dtos.DoctorShiftResponse;
+
+import java.util.List;
 
 
 @Schema(description = "Detailed doctor information")
@@ -20,7 +23,10 @@ public record DoctorDetailsResponse(
         String pwz,
 
         @Schema(description = "Doctor's specialization", example = "PSYCHIATRIST")
-        Specialization specialization
+        Specialization specialization,
+
+        @Schema(description = "Doctor's shifts")
+        List<DoctorShiftResponse> shifts
 ){
     public static DoctorDetailsResponse from(Doctor doctor) {
 
@@ -29,7 +35,8 @@ public record DoctorDetailsResponse(
                 doctor.getFirstName(),
                 doctor.getLastName(),
                 doctor.getPwz(),
-                doctor.getSpecialization()
+                doctor.getSpecialization(),
+                doctor.getShifts().stream().map(DoctorShiftResponse::from).toList()
         );
     }
 }

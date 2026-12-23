@@ -7,6 +7,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
+import pl.edu.agh.to.clinic.shift.ShiftRepository;
 import pl.edu.agh.to.clinic.doctor.dtos.CreateDoctorRequest;
 import pl.edu.agh.to.clinic.doctor.dtos.DoctorResponse;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -20,6 +21,9 @@ class DoctorServiceTest {
 
     @Mock
     private DoctorRepository doctorRepository;
+
+    @Mock
+    private ShiftRepository shiftRepository;
 
     @InjectMocks
     private DoctorService doctorService;
@@ -61,10 +65,26 @@ class DoctorServiceTest {
     @Test
     void shouldDeleteDoctorWhenExists() {
         when(doctorRepository.existsById(1)).thenReturn(true);
+        when(shiftRepository.existsByDoctorId(1)).thenReturn(false);
 
         doctorService.deleteDoctor(1);
 
         verify(doctorRepository).deleteById(1);
+
+    }
+
+    @Test
+    void shouldThrowConflictWhenDeletingDoctorWithExistingShift() {
+        when(doctorRepository.existsById(1)).thenReturn(true);
+        when(shiftRepository.existsByDoctorId(1)).thenReturn(true);
+
+        // 409 CONFLICT
+        assertThatThrownBy(() -> doctorService.deleteDoctor(1))
+                .isInstanceOf(ResponseStatusException.class)
+                .extracting(ex -> ((ResponseStatusException) ex).getStatusCode())
+                .isEqualTo(HttpStatus.CONFLICT);
+
+        verify(doctorRepository, never()).deleteById(any());
     }
 
     @Test

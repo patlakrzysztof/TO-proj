@@ -1,5 +1,5 @@
 @startuml
-title Clinic - domain model (milestone 1)
+title Clinic - domain model (milestone 2)
 
 hide empty methods
 hide circle
@@ -62,6 +62,16 @@ class Office <<Entity>> {
   - number : String {unique, required}
 }
 
+class Shift <<Entity>> {
+  - id : int {id}
+  - date : LocalDate {required}
+  - startTime : LocalTime {required}
+  - endTime : LocalTime {required}
+}
+
+Doctor "1" -- "0..*" Shift : works during >
+Office "1" -- "0..*" Shift : hosts >
+
 note bottom of Patient
   <b>Business rules</b>
   * PESEL must be valid: 11 digits,
@@ -78,6 +88,8 @@ note bottom of Doctor
   * a doctor must have exactly one specialization
     from the Specialization enumeration
   * all fields are required
+  * a doctor with at least one shift
+    cannot be deleted
 end note
 
 note bottom of Office
@@ -85,6 +97,23 @@ note bottom of Office
   * the office number is unique
     within the clinic
   * the number is required
+  * an office with at least one shift
+    cannot be deleted
+end note
+
+note bottom of Shift
+  <b>Business rules</b>
+  * the doctor and the office must exist
+  * startTime must be before endTime;
+    a shift starts and ends on the same day
+  * a doctor has at most one shift at a time,
+    in any office
+  * an office hosts at most one shift at a time,
+    for any doctor
+  * a shift may start exactly when
+    another one ends
+  * deleting a shift frees the time slot
+    of the doctor and of the office
 end note
 
 @enduml

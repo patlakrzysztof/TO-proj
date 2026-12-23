@@ -1,6 +1,6 @@
 package pl.edu.agh.to.clinic.patient;
 
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Service
+@Transactional(readOnly = true)
 public class PatientService {
     private final PatientRepository patientRepository;
 
@@ -31,6 +32,7 @@ public class PatientService {
         return patientRepository.findById(id).map(PatientDetailsResponse::from);
     }
 
+    @Transactional
     public void deletePatient(int id) {
         if(!patientRepository.existsById(id))
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Patient not found");

@@ -7,6 +7,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
+import pl.edu.agh.to.clinic.shift.ShiftRepository;
 import pl.edu.agh.to.clinic.office.dtos.CreateOfficeRequest;
 import pl.edu.agh.to.clinic.office.dtos.OfficeResponse;
 
@@ -20,6 +21,9 @@ class OfficeServiceTest {
 
     @Mock
     private OfficeRepository officeRepository;
+
+    @Mock
+    private ShiftRepository shiftRepository;
 
     @InjectMocks
     private OfficeService officeService;
@@ -54,10 +58,25 @@ class OfficeServiceTest {
     @Test
     void shouldDeleteOfficeWhenExists() {
         when(officeRepository.existsById(1)).thenReturn(true);
+        when(shiftRepository.existsByOfficeId(1)).thenReturn(false);
 
         officeService.deleteOffice(1);
 
         verify(officeRepository).deleteById(1);
+    }
+
+    @Test
+    void shouldThrowConflictWhenDeletingOfficeWithShift() {
+        when(officeRepository.existsById(1)).thenReturn(true);
+        when(shiftRepository.existsByOfficeId(1)).thenReturn(true);
+
+        // ma byc status 409
+        assertThatThrownBy(() -> officeService.deleteOffice(1))
+                .isInstanceOf(ResponseStatusException.class)
+                .extracting(ex -> ((ResponseStatusException) ex).getStatusCode())
+                .isEqualTo(HttpStatus.CONFLICT);
+
+        verify(officeRepository, never()).deleteById(any());
     }
 
     @Test

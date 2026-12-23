@@ -36,7 +36,7 @@ public class OfficeController {
             @Parameter(description = "Optional office number to filter offices", example = "0-1")
             @RequestParam(required=false) String number) {
         if(number != null)
-            return officeService.getOfficesByNumber(number).map(List::of).orElse(List.of());
+            return officeService.getOfficeByNumber(number).map(List::of).orElse(List.of());
         else
             return officeService.getOffices();
     }
@@ -79,12 +79,13 @@ public class OfficeController {
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(
-            summary = "Delete a office",
+            summary = "Delete an office",
             description = "Deletes an existing office by their ID."
     )
     @ApiResponses({
             @ApiResponse(responseCode = "204", description = "Office successfully deleted"),
-            @ApiResponse(responseCode = "404", description = "Office not found", content = @Content)
+            @ApiResponse(responseCode = "404", description = "Office not found", content = @Content),
+            @ApiResponse(responseCode = "409", description = "Office has assigned shifts and cannot be deleted", content = @Content)
     })
     public void deleteOffice(
             @Parameter(description = "Unique ID of the office to delete", example = "1")

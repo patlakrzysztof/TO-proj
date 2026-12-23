@@ -2,12 +2,19 @@ package pl.edu.agh.to.clinic.doctor;
 
 import jakarta.persistence.*;
 import pl.edu.agh.to.clinic.doctor.pwzvalid.PWZ;
+import pl.edu.agh.to.clinic.shift.Shift;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 public class Doctor {
     @Id
     @GeneratedValue
     private int id;
+
+    @OneToMany(mappedBy = "doctor")
+    private List<Shift> shifts = new ArrayList<>();
 
     @Column(nullable = false)
     private String firstName;
@@ -32,7 +39,6 @@ public class Doctor {
 
     public Doctor() {}
 
-
     public int getId() {
         return id;
     }
@@ -45,4 +51,5 @@ public class Doctor {
     }
     public String getPwz() {return pwz;}
     public Specialization getSpecialization() {return specialization;}
+    public List<Shift> getShifts() {return shifts;}
 }
